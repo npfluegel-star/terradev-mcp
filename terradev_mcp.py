@@ -7694,7 +7694,7 @@ async def run_stdio():
                 server_name="terradev-mcp",
                 server_version="2.0.1",
                 capabilities=server.get_capabilities(
-                    notification_options=None,
+                    notification_options=NotificationOptions(),
                     experimental_capabilities=None,
                 ),
             ),
