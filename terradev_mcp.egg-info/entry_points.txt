@@ -1,2 +1,0 @@
-[console_scripts]
-terradev-mcp = terradev_mcp:main

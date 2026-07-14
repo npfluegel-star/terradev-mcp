@@ -1,0 +1,6 @@
+mcp-publisher
+*.egg-info/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
