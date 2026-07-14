@@ -3545,3730 +3545,3732 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
 
             # Map tool names to terradev commands
             command_map = {
-        "quote_gpu": ["quote"],
-        "provision_gpu": ["terraform"],  # Now uses Terraform by default
-        "terraform_plan": ["terraform", "plan"],
-        "terraform_apply": ["terraform", "apply"],
-        "terraform_destroy": ["terraform", "destroy"],
-        "terraform_status": ["terraform", "status"],  # Fast state queries
-        "k8s_create": ["k8s", "create"],
-        "k8s_list": ["k8s", "list"],
-        "k8s_info": ["k8s", "info"],
-        "k8s_destroy": ["k8s", "destroy"],
-        "inferx_deploy": ["inferx", "deploy"],
-        "inferx_status": ["inferx", "status"],
-        "inferx_list": ["inferx", "list"],
-        "inferx_optimize": ["inferx", "optimize"],
-        "hf_space_deploy": ["hf-space"],
-        "status": ["status"],
-        "manage_instance": ["manage"],
-        "analytics": ["analytics"],
-        "optimize": ["optimize"],
-        "setup_provider": ["setup"],
-        "configure_provider": ["configure"],
-        # v3.4.0 tools
-        "train": ["train"],
-        "train_status": ["train-status"],
-        "train_monitor": ["monitor"],
-        "checkpoint_list": ["checkpoint", "list"],
-        "checkpoint_save": ["checkpoint", "save"],
-        "preflight": ["preflight"],
-        "price_discovery": ["price-discovery"],
-        # v3.2.0 tools
-        "infer_route": ["inference", "route"],
-        "infer_route_disagg": ["inference", "route"],
-        "infer_status": ["inference", "status"],
-        "infer_failover": ["inference", "failover"],
-        "gpu_topology": ["inference", "topology"],
-        "price_intel": ["analytics"],
-        "moe_deploy": ["provision"],
-        "gitops_init": ["gitops", "init"],
-        # v2.0.0 tools — complete agentic loop
-        "train_stop": ["train-stop"],
-        "train_resume": ["train-resume"],
-        "checkpoint_restore": ["checkpoint", "restore"],
-        "checkpoint_promote": ["checkpoint", "promote"],
-        "checkpoint_delete": ["checkpoint", "delete"],
-        "stage": ["stage"],
-        "infer_deploy": ["infer-deploy"],
-        "up": ["up"],
-        "rollback": ["rollback"],
-        "manifests": ["manifests"],
-        "smart_deploy": ["smart-deploy"],
-        "helm_generate": ["helm-generate"],
-        "gitops_bootstrap": ["gitops", "bootstrap"],
-        "gitops_sync": ["gitops", "sync"],
-        "gitops_validate": ["gitops", "validate"],
-        "orchestrator_start": ["orchestrator-start"],
-        "orchestrator_register": ["orchestrator-register"],
-        "orchestrator_load": ["orchestrator-load"],
-        "orchestrator_evict": ["orchestrator-evict"],
-        "orchestrator_status": ["orchestrator-status"],
-        "orchestrator_infer": ["orchestrator-infer"],
-        "warm_pool_start": ["warm-pool-start"],
-        "warm_pool_status": ["warm-pool-status"],
-        "cost_scaler_start": ["cost-scaler-start"],
-        "cost_scaler_status": ["cost-scaler-status"],
-        "inferx_configure": ["inferx", "configure"],
-        "inferx_delete": ["inferx", "delete"],
-        "inferx_usage": ["inferx", "usage"],
-        "inferx_quote": ["inferx", "quote"],
-        "hf_space_status": ["hf-space"],
-        "run_workflow": ["workflow", "run"],
-        "active_context": ["status"],  # Composite — handled specially
-        # v3.5.0: Multi-LoRA
-        "lora_list": ["lora", "list"],
-        "lora_add": ["lora", "add"],
-        "lora_remove": ["lora", "remove"],
-        # v4.0.0: ML Services — handled by custom elif blocks below
-        "ray_status": ["ml", "ray", "status"],
-        "ray_start": ["ml", "ray", "start"],
-        "ray_stop": ["ml", "ray", "stop"],
-        "ray_submit_job": ["ml", "ray", "submit"],
-        "ray_list_jobs": ["ml", "ray", "jobs"],
-        "ray_wide_ep_deploy": ["ml", "ray", "wide-ep"],
-        "ray_disagg_pd_deploy": ["ml", "ray", "disagg-pd"],
-        "ray_parallelism_strategy": ["ml", "ray", "parallelism"],
-        "vllm_start": ["ml", "vllm", "start"],
-        "vllm_stop": ["ml", "vllm", "stop"],
-        "vllm_inference": ["ml", "vllm", "inference"],
-        "vllm_info": ["ml", "vllm", "info"],
-        "vllm_sleep": ["ml", "vllm", "sleep"],
-        "vllm_wake": ["ml", "vllm", "wake"],
-        "sglang_start": ["ml", "sglang", "start"],
-        "sglang_stop": ["ml", "sglang", "stop"],
-        "sglang_inference": ["ml", "sglang", "inference"],
-        "sglang_metrics": ["ml", "sglang", "metrics"],
-        "ollama_list": ["ml", "ollama", "list"],
-        "ollama_pull": ["ml", "ollama", "pull"],
-        "ollama_generate": ["ml", "ollama", "generate"],
-        "ollama_chat": ["ml", "ollama", "chat"],
-        "ollama_model_info": ["ml", "ollama", "info"],
-        "wandb_list_projects": ["ml", "wandb", "projects"],
-        "wandb_list_runs": ["ml", "wandb", "runs"],
-        "wandb_run_details": ["ml", "wandb", "run-details"],
-        "langsmith_list_runs": ["ml", "langsmith", "runs"],
-        "langsmith_list_projects": ["ml", "langsmith", "projects"],
-        "langsmith_gpu_correlate": ["ml", "langsmith", "gpu-correlate"],
-        "mlflow_list_experiments": ["ml", "mlflow", "experiments"],
-        "mlflow_log_run": ["ml", "mlflow", "log-run"],
-        "mlflow_register_model": ["ml", "mlflow", "register"],
-        "dvc_status": ["ml", "dvc", "status"],
-        "dvc_diff": ["ml", "dvc", "diff"],
-        "dvc_stage_checkpoint": ["ml", "dvc", "stage"],
-        "dvc_push": ["ml", "dvc", "push"],
-        "kserve_generate_yaml": ["ml", "kserve", "generate"],
-        "kserve_list": ["ml", "kserve", "list"],
-        "kserve_status": ["ml", "kserve", "status"],
-        "egress_cheapest_route": ["egress", "route"],
-        "egress_optimize_staging": ["egress", "optimize"],
-        # v5.0.0: HuggingFace Hub — handled by custom elif blocks
-        "hf_list_models": ["ml", "hf", "models"],
-        "hf_list_datasets": ["ml", "hf", "datasets"],
-        "hf_model_info": ["ml", "hf", "model-info"],
-        "hf_create_endpoint": ["ml", "hf", "create-endpoint"],
-        "hf_list_endpoints": ["ml", "hf", "list-endpoints"],
-        "hf_endpoint_info": ["ml", "hf", "endpoint-info"],
-        "hf_delete_endpoint": ["ml", "hf", "delete-endpoint"],
-        "hf_endpoint_infer": ["ml", "hf", "endpoint-infer"],
-        # v5.0.0: HF Smart Templates — handled by custom elif blocks
-        "hf_smart_template": ["ml", "hf", "smart-template"],
-        "hf_hardware_recommend": ["ml", "hf", "hardware-recommend"],
-        "hf_hardware_compare": ["ml", "hf", "hardware-compare"],
-        # v5.0.0: LangChain / LangGraph — handled by custom elif blocks
-        "langchain_create_workflow": ["ml", "langchain", "workflow"],
-        "langchain_create_sglang_pipeline": ["ml", "langchain", "sglang-pipeline"],
-        "langsmith_create_project": ["ml", "langsmith", "create-project"],
-        "langsmith_get_workspaces": ["ml", "langsmith", "workspaces"],
-        "langsmith_create_trace": ["ml", "langsmith", "trace"],
-        "langgraph_create_workflow": ["ml", "langgraph", "workflow"],
-        "langgraph_orchestrator_worker": ["ml", "langgraph", "orchestrator-worker"],
-        "langgraph_evaluation_workflow": ["ml", "langgraph", "evaluation"],
-        "langgraph_workflow_status": ["ml", "langgraph", "status"],
-        # v5.0.0: W&B Enhanced — handled by custom elif blocks
-        "wandb_create_dashboard": ["ml", "wandb", "create-dashboard"],
-        "wandb_create_terradev_dashboard": ["ml", "wandb", "terradev-dashboard"],
-        "wandb_create_report": ["ml", "wandb", "create-report"],
-        "wandb_create_terradev_report": ["ml", "wandb", "terradev-report"],
-        "wandb_setup_alerts": ["ml", "wandb", "setup-alerts"],
-        "wandb_create_terradev_alerts": ["ml", "wandb", "terradev-alerts"],
-        "wandb_dashboard_status": ["ml", "wandb", "dashboard-status"],
-        # v5.0.0: Data Governance — handled by custom elif blocks
-        "governance_request_consent": ["governance", "consent-request"],
-        "governance_record_consent": ["governance", "consent-record"],
-        "governance_evaluate_opa": ["governance", "evaluate-opa"],
-        "governance_move_data": ["governance", "move"],
-        "governance_movement_history": ["governance", "history"],
-        "governance_compliance_report": ["governance", "compliance-report"],
-        # v5.0.0: Cost Optimizer Deep — handled by custom elif blocks
-        "cost_analyze": ["cost", "analyze"],
-        "cost_optimize_recommend": ["cost", "recommend"],
-        "cost_simulate": ["cost", "simulate"],
-        "cost_budget_optimize": ["cost", "budget-optimize"],
-        # v5.0.0: Price Intelligence Extended — handled by custom elif blocks
-        "price_trends": ["price", "trends"],
-        "price_budget_optimize": ["price", "budget-optimize"],
-        "price_spot_risk": ["price", "spot-risk"],
-        # v5.0.0: Training Extended — handled by custom elif blocks
-        "training_config_generate": ["train", "config-generate"],
-        "training_launch_distributed": ["train", "launch-distributed"],
-        "train_snapshot": ["train", "snapshot"],
-        "train_detect_stragglers": ["train", "detect-stragglers"],
-        # v5.0.0: Preflight Extended — handled by custom elif blocks
-        "preflight_report": ["preflight", "report"],
-        "preflight_gpu_check": ["preflight", "gpu-check"],
-        "preflight_network_check": ["preflight", "network-check"],
-        # v5.0.0: Kubernetes Enhanced — handled by custom elif blocks
-        "k8s_gpu_operator_install": ["k8s", "gpu-operator"],
-        "k8s_device_plugin": ["k8s", "device-plugin"],
-        "k8s_mig_configure": ["k8s", "mig-configure"],
-        "k8s_time_slicing": ["k8s", "time-slicing"],
-        "k8s_monitoring_stack": ["k8s", "monitoring-stack"],
-        # v5.1.0: Datadog Integration — handled by custom elif blocks
-        "datadog_status": ["datadog", "status"],
-        "datadog_push_metrics": ["datadog", "push"],
-        "datadog_send_event": ["datadog", "event"],
-        "datadog_create_monitors": ["datadog", "monitors-create"],
-        "datadog_list_monitors": ["datadog", "monitors-list"],
-        "datadog_create_dashboard": ["datadog", "dashboard-create"],
-        "datadog_list_dashboards": ["datadog", "dashboard-list"],
-        "datadog_query": ["datadog", "query"],
-        "datadog_terraform_export": ["datadog", "terraform-export"],
-        "datadog_metric_catalog": ["datadog", "metric-catalog"],
-        # v5.2.0: Phoenix / Guardrails / Qdrant
-        "phoenix_test": ["phoenix", "test"],
-        "phoenix_projects": ["phoenix", "projects"],
-        "phoenix_spans": ["phoenix", "spans"],
-        "phoenix_trace": ["phoenix", "trace"],
-        "phoenix_otel_env": ["phoenix", "otel-env"],
-        "phoenix_snippet": ["phoenix", "snippet"],
-        "phoenix_k8s": ["phoenix", "k8s"],
-        "guardrails_test": ["guardrails", "test"],
-        "guardrails_chat": ["guardrails", "chat"],
-        "guardrails_generate_config": ["guardrails", "generate-config"],
-        "guardrails_k8s": ["guardrails", "k8s"],
-        "qdrant_test": ["qdrant", "test"],
-        "qdrant_collections": ["qdrant", "collections"],
-        "qdrant_create_collection": ["qdrant", "create-collection"],
-        "qdrant_info": ["qdrant", "info"],
-        "qdrant_count": ["qdrant", "count"],
-        "qdrant_k8s": ["qdrant", "k8s"],
-    }
+                "quote_gpu": ["quote"],
+                "provision_gpu": ["terraform"],  # Now uses Terraform by default
+                "terraform_plan": ["terraform", "plan"],
+                "terraform_apply": ["terraform", "apply"],
+                "terraform_destroy": ["terraform", "destroy"],
+                "terraform_status": ["terraform", "status"],  # Fast state queries
+                "k8s_create": ["k8s", "create"],
+                "k8s_list": ["k8s", "list"],
+                "k8s_info": ["k8s", "info"],
+                "k8s_destroy": ["k8s", "destroy"],
+                "inferx_deploy": ["inferx", "deploy"],
+                "inferx_status": ["inferx", "status"],
+                "inferx_list": ["inferx", "list"],
+                "inferx_optimize": ["inferx", "optimize"],
+                "hf_space_deploy": ["hf-space"],
+                "status": ["status"],
+                "manage_instance": ["manage"],
+                "analytics": ["analytics"],
+                "optimize": ["optimize"],
+                "setup_provider": ["setup"],
+                "configure_provider": ["configure"],
+                # v3.4.0 tools
+                "train": ["train"],
+                "train_status": ["train-status"],
+                "train_monitor": ["monitor"],
+                "checkpoint_list": ["checkpoint", "list"],
+                "checkpoint_save": ["checkpoint", "save"],
+                "preflight": ["preflight"],
+                "price_discovery": ["price-discovery"],
+                # v3.2.0 tools
+                "infer_route": ["inference", "route"],
+                "infer_route_disagg": ["inference", "route"],
+                "infer_status": ["inference", "status"],
+                "infer_failover": ["inference", "failover"],
+                "gpu_topology": ["inference", "topology"],
+                "price_intel": ["analytics"],
+                "moe_deploy": ["provision"],
+                "gitops_init": ["gitops", "init"],
+                # v2.0.0 tools — complete agentic loop
+                "train_stop": ["train-stop"],
+                "train_resume": ["train-resume"],
+                "checkpoint_restore": ["checkpoint", "restore"],
+                "checkpoint_promote": ["checkpoint", "promote"],
+                "checkpoint_delete": ["checkpoint", "delete"],
+                "stage": ["stage"],
+                "infer_deploy": ["infer-deploy"],
+                "up": ["up"],
+                "rollback": ["rollback"],
+                "manifests": ["manifests"],
+                "smart_deploy": ["smart-deploy"],
+                "helm_generate": ["helm-generate"],
+                "gitops_bootstrap": ["gitops", "bootstrap"],
+                "gitops_sync": ["gitops", "sync"],
+                "gitops_validate": ["gitops", "validate"],
+                "orchestrator_start": ["orchestrator-start"],
+                "orchestrator_register": ["orchestrator-register"],
+                "orchestrator_load": ["orchestrator-load"],
+                "orchestrator_evict": ["orchestrator-evict"],
+                "orchestrator_status": ["orchestrator-status"],
+                "orchestrator_infer": ["orchestrator-infer"],
+                "warm_pool_start": ["warm-pool-start"],
+                "warm_pool_status": ["warm-pool-status"],
+                "cost_scaler_start": ["cost-scaler-start"],
+                "cost_scaler_status": ["cost-scaler-status"],
+                "inferx_configure": ["inferx", "configure"],
+                "inferx_delete": ["inferx", "delete"],
+                "inferx_usage": ["inferx", "usage"],
+                "inferx_quote": ["inferx", "quote"],
+                "hf_space_status": ["hf-space"],
+                "run_workflow": ["workflow", "run"],
+                "active_context": ["status"],  # Composite — handled specially
+                # v3.5.0: Multi-LoRA
+                "lora_list": ["lora", "list"],
+                "lora_add": ["lora", "add"],
+                "lora_remove": ["lora", "remove"],
+                # v4.0.0: ML Services — handled by custom elif blocks below
+                "ray_status": ["ml", "ray", "status"],
+                "ray_start": ["ml", "ray", "start"],
+                "ray_stop": ["ml", "ray", "stop"],
+                "ray_submit_job": ["ml", "ray", "submit"],
+                "ray_list_jobs": ["ml", "ray", "jobs"],
+                "ray_wide_ep_deploy": ["ml", "ray", "wide-ep"],
+                "ray_disagg_pd_deploy": ["ml", "ray", "disagg-pd"],
+                "ray_parallelism_strategy": ["ml", "ray", "parallelism"],
+                "vllm_start": ["ml", "vllm", "start"],
+                "vllm_stop": ["ml", "vllm", "stop"],
+                "vllm_inference": ["ml", "vllm", "inference"],
+                "vllm_info": ["ml", "vllm", "info"],
+                "vllm_sleep": ["ml", "vllm", "sleep"],
+                "vllm_wake": ["ml", "vllm", "wake"],
+                "sglang_start": ["ml", "sglang", "start"],
+                "sglang_stop": ["ml", "sglang", "stop"],
+                "sglang_inference": ["ml", "sglang", "inference"],
+                "sglang_metrics": ["ml", "sglang", "metrics"],
+                "ollama_list": ["ml", "ollama", "list"],
+                "ollama_pull": ["ml", "ollama", "pull"],
+                "ollama_generate": ["ml", "ollama", "generate"],
+                "ollama_chat": ["ml", "ollama", "chat"],
+                "ollama_model_info": ["ml", "ollama", "info"],
+                "wandb_list_projects": ["ml", "wandb", "projects"],
+                "wandb_list_runs": ["ml", "wandb", "runs"],
+                "wandb_run_details": ["ml", "wandb", "run-details"],
+                "langsmith_list_runs": ["ml", "langsmith", "runs"],
+                "langsmith_list_projects": ["ml", "langsmith", "projects"],
+                "langsmith_gpu_correlate": ["ml", "langsmith", "gpu-correlate"],
+                "mlflow_list_experiments": ["ml", "mlflow", "experiments"],
+                "mlflow_log_run": ["ml", "mlflow", "log-run"],
+                "mlflow_register_model": ["ml", "mlflow", "register"],
+                "dvc_status": ["ml", "dvc", "status"],
+                "dvc_diff": ["ml", "dvc", "diff"],
+                "dvc_stage_checkpoint": ["ml", "dvc", "stage"],
+                "dvc_push": ["ml", "dvc", "push"],
+                "kserve_generate_yaml": ["ml", "kserve", "generate"],
+                "kserve_list": ["ml", "kserve", "list"],
+                "kserve_status": ["ml", "kserve", "status"],
+                "egress_cheapest_route": ["egress", "route"],
+                "egress_optimize_staging": ["egress", "optimize"],
+                # v5.0.0: HuggingFace Hub — handled by custom elif blocks
+                "hf_list_models": ["ml", "hf", "models"],
+                "hf_list_datasets": ["ml", "hf", "datasets"],
+                "hf_model_info": ["ml", "hf", "model-info"],
+                "hf_create_endpoint": ["ml", "hf", "create-endpoint"],
+                "hf_list_endpoints": ["ml", "hf", "list-endpoints"],
+                "hf_endpoint_info": ["ml", "hf", "endpoint-info"],
+                "hf_delete_endpoint": ["ml", "hf", "delete-endpoint"],
+                "hf_endpoint_infer": ["ml", "hf", "endpoint-infer"],
+                # v5.0.0: HF Smart Templates — handled by custom elif blocks
+                "hf_smart_template": ["ml", "hf", "smart-template"],
+                "hf_hardware_recommend": ["ml", "hf", "hardware-recommend"],
+                "hf_hardware_compare": ["ml", "hf", "hardware-compare"],
+                # v5.0.0: LangChain / LangGraph — handled by custom elif blocks
+                "langchain_create_workflow": ["ml", "langchain", "workflow"],
+                "langchain_create_sglang_pipeline": ["ml", "langchain", "sglang-pipeline"],
+                "langsmith_create_project": ["ml", "langsmith", "create-project"],
+                "langsmith_get_workspaces": ["ml", "langsmith", "workspaces"],
+                "langsmith_create_trace": ["ml", "langsmith", "trace"],
+                "langgraph_create_workflow": ["ml", "langgraph", "workflow"],
+                "langgraph_orchestrator_worker": ["ml", "langgraph", "orchestrator-worker"],
+                "langgraph_evaluation_workflow": ["ml", "langgraph", "evaluation"],
+                "langgraph_workflow_status": ["ml", "langgraph", "status"],
+                # v5.0.0: W&B Enhanced — handled by custom elif blocks
+                "wandb_create_dashboard": ["ml", "wandb", "create-dashboard"],
+                "wandb_create_terradev_dashboard": ["ml", "wandb", "terradev-dashboard"],
+                "wandb_create_report": ["ml", "wandb", "create-report"],
+                "wandb_create_terradev_report": ["ml", "wandb", "terradev-report"],
+                "wandb_setup_alerts": ["ml", "wandb", "setup-alerts"],
+                "wandb_create_terradev_alerts": ["ml", "wandb", "terradev-alerts"],
+                "wandb_dashboard_status": ["ml", "wandb", "dashboard-status"],
+                # v5.0.0: Data Governance — handled by custom elif blocks
+                "governance_request_consent": ["governance", "consent-request"],
+                "governance_record_consent": ["governance", "consent-record"],
+                "governance_evaluate_opa": ["governance", "evaluate-opa"],
+                "governance_move_data": ["governance", "move"],
+                "governance_movement_history": ["governance", "history"],
+                "governance_compliance_report": ["governance", "compliance-report"],
+                # v5.0.0: Cost Optimizer Deep — handled by custom elif blocks
+                "cost_analyze": ["cost", "analyze"],
+                "cost_optimize_recommend": ["cost", "recommend"],
+                "cost_simulate": ["cost", "simulate"],
+                "cost_budget_optimize": ["cost", "budget-optimize"],
+                # v5.0.0: Price Intelligence Extended — handled by custom elif blocks
+                "price_trends": ["price", "trends"],
+                "price_budget_optimize": ["price", "budget-optimize"],
+                "price_spot_risk": ["price", "spot-risk"],
+                # v5.0.0: Training Extended — handled by custom elif blocks
+                "training_config_generate": ["train", "config-generate"],
+                "training_launch_distributed": ["train", "launch-distributed"],
+                "train_snapshot": ["train", "snapshot"],
+                "train_detect_stragglers": ["train", "detect-stragglers"],
+                # v5.0.0: Preflight Extended — handled by custom elif blocks
+                "preflight_report": ["preflight", "report"],
+                "preflight_gpu_check": ["preflight", "gpu-check"],
+                "preflight_network_check": ["preflight", "network-check"],
+                # v5.0.0: Kubernetes Enhanced — handled by custom elif blocks
+                "k8s_gpu_operator_install": ["k8s", "gpu-operator"],
+                "k8s_device_plugin": ["k8s", "device-plugin"],
+                "k8s_mig_configure": ["k8s", "mig-configure"],
+                "k8s_time_slicing": ["k8s", "time-slicing"],
+                "k8s_monitoring_stack": ["k8s", "monitoring-stack"],
+                # v5.1.0: Datadog Integration — handled by custom elif blocks
+                "datadog_status": ["datadog", "status"],
+                "datadog_push_metrics": ["datadog", "push"],
+                "datadog_send_event": ["datadog", "event"],
+                "datadog_create_monitors": ["datadog", "monitors-create"],
+                "datadog_list_monitors": ["datadog", "monitors-list"],
+                "datadog_create_dashboard": ["datadog", "dashboard-create"],
+                "datadog_list_dashboards": ["datadog", "dashboard-list"],
+                "datadog_query": ["datadog", "query"],
+                "datadog_terraform_export": ["datadog", "terraform-export"],
+                "datadog_metric_catalog": ["datadog", "metric-catalog"],
+                # v5.2.0: Phoenix / Guardrails / Qdrant
+                "phoenix_test": ["phoenix", "test"],
+                "phoenix_projects": ["phoenix", "projects"],
+                "phoenix_spans": ["phoenix", "spans"],
+                "phoenix_trace": ["phoenix", "trace"],
+                "phoenix_otel_env": ["phoenix", "otel-env"],
+                "phoenix_snippet": ["phoenix", "snippet"],
+                "phoenix_k8s": ["phoenix", "k8s"],
+                "guardrails_test": ["guardrails", "test"],
+                "guardrails_chat": ["guardrails", "chat"],
+                "guardrails_generate_config": ["guardrails", "generate-config"],
+                "guardrails_k8s": ["guardrails", "k8s"],
+                "qdrant_test": ["qdrant", "test"],
+                "qdrant_collections": ["qdrant", "collections"],
+                "qdrant_create_collection": ["qdrant", "create-collection"],
+                "qdrant_info": ["qdrant", "info"],
+                "qdrant_count": ["qdrant", "count"],
+                "qdrant_k8s": ["qdrant", "k8s"],
+            }
     
-    if tool_name not in command_map:
-        return CallToolResult(
-            content=[TextContent(type="text", text=f"Unknown tool: {tool_name}")],
-            isError=True
-        )
-    
-    # Build command arguments
-    cmd_args = command_map[tool_name].copy()
-    
-    # Handle local_scan tool separately (doesn't use terradev CLI)
-    if tool_name == "local_scan":
-        local_info = await discover_local_gpus()
-        
-        output_text = "🔍 **Local GPU Scan Results**\n\n"
-        
-        if local_info['has_local_gpu']:
-            output_text += f"✅ **Found {local_info['device_count']} local GPU(s)**\n"
-            output_text += f"📊 **Total VRAM Pool:** {local_info['total_vram_gb']} GB\n\n"
-            
-            output_text += "**Devices:**\n"
-            for device in local_info['local_devices']:
-                output_text += f"\n• **{device['name']}**\n"
-                output_text += f"  - Type: {device['type'].upper()}\n"
-                output_text += f"  - VRAM: {device['vram_gb']} GB\n"
-                if 'compute_capability' in device:
-                    output_text += f"  - Compute: {device['compute_capability']}\n"
-                if 'platform' in device:
-                    output_text += f"  - Platform: {device['platform']}\n"
-            
-            output_text += "\n\n💡 **Usage:**\n"
-            output_text += "• Use `provision_gpu` with `--local-first` to prefer local GPUs\n"
-            output_text += "• Cloud overflow will be used if local pool is insufficient\n"
-        else:
-            output_text += "❌ **No local GPUs detected**\n\n"
-            output_text += "💡 **Tip:** Install PyTorch or nvidia-smi for GPU detection\n"
-            output_text += "   - CUDA: `pip install torch`\n"
-            output_text += "   - Apple Silicon: PyTorch with MPS support\n"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)]
-        )
-    
-    if tool_name == "quote_gpu":
-        cmd_args.extend(["-g", arguments["gpu_type"]])
-        if "providers" in arguments:
-            cmd_args.extend(["-p", arguments["providers"]])
-        if arguments.get("quick"):
-            cmd_args.append("--quick")
-    
-    if tool_name == "provision_gpu":
-        # Use Terraform for all GPU provisioning (core IP)
-        gpu_type = arguments["gpu_type"]
-        count = arguments.get("count", 1)
-        providers = arguments.get("providers", ["runpod", "vastai", "lambda", "aws"])
-        max_price = arguments.get("max_price")
-        plan_only = arguments.get("plan_only", False)
-        
-        result = await execute_terraform_parallel(gpu_type, count, providers, max_price)
-        
-        if result["success"]:
-            output_text = f"✅ GPU provisioning via Terraform successful!\n\n"
-            output_text += f"**GPU Type:** {gpu_type}\n"
-            output_text += f"**Count:** {count}\n"
-            output_text += f"**Providers:** {', '.join(providers)}\n"
-            
-            if result.get("terraform_outputs"):
-                outputs = result["terraform_outputs"]
-                if "instance_ids" in outputs:
-                    output_text += f"\n**Instance IDs:** {outputs['instance_ids']}\n"
-                if "instance_ips" in outputs:
-                    output_text += f"**Instance IPs:** {outputs['instance_ips']}\n"
-                if "provider_costs" in outputs:
-                    output_text += f"**Provider Costs:** {outputs['provider_costs']}\n"
-            
-            output_text += f"\n**Terraform State:** Managed\n"
-            output_text += f"**Full Output:**\n{result['stdout']}"
-            
-            return CallToolResult(
-                content=[TextContent(type="text", text=output_text)]
-            )
-        else:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ Terraform provisioning failed: {result['stderr']}")],
-                isError=True
-            )
-    
-    elif tool_name == "terraform_plan":
-        config_dir = arguments["config_dir"]
-        var_file = arguments.get("var_file")
-        destroy = arguments.get("destroy", False)
-        
-        cmd = ["terraform", "plan"]
-        if destroy:
-            cmd.append("-destroy")
-        if var_file:
-            cmd.extend(["-var-file", var_file])
-        cmd.append("-out=tfplan")
-        
-        result = await execute_terraform_command(cmd, config_dir)
-        
-        if result["success"]:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"✅ Terraform plan generated:\n\n{result['stdout']}")]
-            )
-        else:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ Terraform plan failed: {result['stderr']}")],
-                isError=True
-            )
-    
-    elif tool_name == "terraform_apply":
-        config_dir = arguments["config_dir"]
-        try:
-            config_dir = _validate_config_dir(config_dir)
-        except ValueError as e:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ {str(e)}")],
-                isError=True
-            )
-        plan_file = arguments.get("plan_file", "tfplan")
-        var_file = arguments.get("var_file")
-        auto_approve = arguments.get("auto_approve", True)
-        
-        cmd = ["terraform", "apply"]
-        if auto_approve:
-            cmd.append("-auto-approve")
-        if plan_file:
-            cmd.append(plan_file)
-        if var_file:
-            cmd.extend(["-var-file", var_file])
-        
-        result = await execute_terraform_command(cmd, config_dir)
-        
-        if result["success"]:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"✅ Terraform apply successful:\n\n{result['stdout']}")]
-            )
-        else:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ Terraform apply failed: {result['stderr']}")],
-                isError=True
-            )
-    
-    elif tool_name == "terraform_destroy":
-        config_dir = arguments["config_dir"]
-        try:
-            config_dir = _validate_config_dir(config_dir)
-        except ValueError as e:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ {str(e)}")],
-                isError=True
-            )
-        var_file = arguments.get("var_file")
-        auto_approve = arguments.get("auto_approve", True)
-        
-        cmd = ["terraform", "destroy"]
-        if auto_approve:
-            cmd.append("-auto-approve")
-        if var_file:
-            cmd.extend(["-var-file", var_file])
-        
-        result = await execute_terraform_command(cmd, config_dir)
-        
-        if result["success"]:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"✅ Terraform destroy successful:\n\n{result['stdout']}")]
-            )
-        else:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ Terraform destroy failed: {result['stderr']}")],
-                isError=True
-            )
-    
-    elif tool_name == "k8s_create":
-        cluster_name = arguments["cluster_name"]
-        gpu_type = arguments["gpu_type"]
-        node_count = arguments.get("count", 1)
-        multi_cloud = arguments.get("multi_cloud", False)
-        prefer_spot = arguments.get("prefer_spot", True)
-        use_terraform = arguments.get("use_terraform", True)
-        
-        if use_terraform:
-            # Use persistent workspace so state survives for k8s_destroy
-            ws_dir = _get_tf_workspace(f"k8s-{cluster_name}")
-            try:
-                # Generate K8s Terraform configuration
-                k8s_config = generate_k8s_terraform_config(
-                    cluster_name, gpu_type, node_count, multi_cloud, prefer_spot
-                )
-                
-                # Write configuration files
-                main_tf_path = os.path.join(ws_dir, "main.tf")
-                with open(main_tf_path, 'w') as f:
-                    f.write(k8s_config)
-                
-                # Initialize and apply Terraform
-                init_result = await execute_terraform_command(["terraform", "init"], ws_dir)
-                if not init_result["success"]:
-                    return CallToolResult(
-                        content=[TextContent(type="text", text=f"❌ Terraform init failed: {init_result['stderr']}")],
-                        isError=True
-                    )
-                
-                apply_result = await execute_terraform_command(["terraform", "apply", "-auto-approve"], ws_dir)
-                
-                if apply_result["success"]:
-                    output_text = f"✅ Kubernetes cluster created via Terraform!\n\n"
-                    output_text += f"**Cluster Name:** {cluster_name}\n"
-                    output_text += f"**GPU Type:** {gpu_type}\n"
-                    output_text += f"**Node Count:** {node_count}\n"
-                    output_text += f"**Multi-Cloud:** {multi_cloud}\n"
-                    output_text += f"**Spot Instances:** {prefer_spot}\n"
-                    output_text += f"\n**Terraform State:** Persisted at {ws_dir}\n"
-                    output_text += f"**Full Output:**\n{apply_result['stdout']}"
-                    
-                    return CallToolResult(
-                        content=[TextContent(type="text", text=output_text)]
-                    )
-                else:
-                    return CallToolResult(
-                        content=[TextContent(type="text", text=f"❌ Terraform apply failed: {apply_result['stderr']}")],
-                        isError=True
-                    )
-            except Exception as e:
+            if tool_name not in command_map:
                 return CallToolResult(
-                    content=[TextContent(type="text", text=f"❌ K8s Terraform deployment failed: {str(e)}")],
+                    content=[TextContent(type="text", text=f"Unknown tool: {tool_name}")],
                     isError=True
                 )
-        else:
-            # Fall back to regular terradev command
-            cmd_args.extend([cluster_name])
-            cmd_args.extend(["--gpu", gpu_type])
-            if "count" in arguments:
-                cmd_args.extend(["--count", str(arguments["count"])])
-            if multi_cloud:
-                cmd_args.append("--multi-cloud")
-            if prefer_spot:
-                cmd_args.append("--prefer-spot")
     
-    elif tool_name == "k8s_info":
-        cmd_args.append(arguments["cluster_name"])
+            # Build command arguments
+            cmd_args = command_map[tool_name].copy()
     
-    elif tool_name == "k8s_destroy":
-        cmd_args.append(arguments["cluster_name"])
-    
-    elif tool_name == "inferx_deploy":
-        model = arguments["model"]
-        gpu_type = arguments["gpu_type"]
-        endpoint_name = arguments.get("endpoint_name")
-        use_terraform = arguments.get("use_terraform", True)
+            # Handle local_scan tool separately (doesn't use terradev CLI)
+            if tool_name == "local_scan":
+                local_info = await discover_local_gpus()
         
-        if use_terraform:
-            # Use persistent workspace so state survives for endpoint teardown
-            safe_ep = (endpoint_name or model).replace("/", "-").replace(":", "-")
-            ws_dir = _get_tf_workspace(f"infer-{safe_ep}")
-            try:
-                # Generate inference Terraform configuration
-                inference_config = generate_inference_terraform_config(model, gpu_type, endpoint_name)
-                
-                # Write configuration files
-                main_tf_path = os.path.join(ws_dir, "main.tf")
-                with open(main_tf_path, 'w') as f:
-                    f.write(inference_config)
-                
-                # Initialize and apply Terraform
-                init_result = await execute_terraform_command(["terraform", "init"], ws_dir)
-                if not init_result["success"]:
-                    return CallToolResult(
-                        content=[TextContent(type="text", text=f"❌ Terraform init failed: {init_result['stderr']}")],
-                        isError=True
-                    )
-                
-                apply_result = await execute_terraform_command(["terraform", "apply", "-auto-approve"], ws_dir)
-                
-                if apply_result["success"]:
-                    output_text = f"✅ Inference endpoint deployed via Terraform!\n\n"
-                    output_text += f"**Model:** {model}\n"
-                    output_text += f"**GPU Type:** {gpu_type}\n"
-                    output_text += f"**Endpoint Name:** {endpoint_name or 'auto-generated'}\n"
-                    output_text += f"\n**Terraform State:** Persisted at {ws_dir}\n"
-                    output_text += f"**Full Output:**\n{apply_result['stdout']}"
-                    
-                    return CallToolResult(
-                        content=[TextContent(type="text", text=output_text)]
-                    )
+                output_text = "🔍 **Local GPU Scan Results**\n\n"
+        
+                if local_info['has_local_gpu']:
+                    output_text += f"✅ **Found {local_info['device_count']} local GPU(s)**\n"
+                    output_text += f"📊 **Total VRAM Pool:** {local_info['total_vram_gb']} GB\n\n"
+            
+                    output_text += "**Devices:**\n"
+                    for device in local_info['local_devices']:
+                        output_text += f"\n• **{device['name']}**\n"
+                        output_text += f"  - Type: {device['type'].upper()}\n"
+                        output_text += f"  - VRAM: {device['vram_gb']} GB\n"
+                        if 'compute_capability' in device:
+                            output_text += f"  - Compute: {device['compute_capability']}\n"
+                        if 'platform' in device:
+                            output_text += f"  - Platform: {device['platform']}\n"
+            
+                    output_text += "\n\n💡 **Usage:**\n"
+                    output_text += "• Use `provision_gpu` with `--local-first` to prefer local GPUs\n"
+                    output_text += "• Cloud overflow will be used if local pool is insufficient\n"
                 else:
-                    return CallToolResult(
-                        content=[TextContent(type="text", text=f"❌ Terraform apply failed: {apply_result['stderr']}")],
-                        isError=True
-                    )
-            except Exception as e:
-                return CallToolResult(
-                    content=[TextContent(type="text", text=f"❌ Inference Terraform deployment failed: {str(e)}")],
-                    isError=True
-                )
-        else:
-            # Fall back to regular terradev command
-            cmd_args.extend(["--model", model])
-            cmd_args.extend(["--gpu-type", gpu_type])
-    
-    elif tool_name == "hf_space_deploy":
-        cmd_args.append(arguments["space_name"])
-        cmd_args.extend(["--model-id", arguments["model_id"]])
-        cmd_args.extend(["--template", arguments["template"]])
-        if "hardware" in arguments:
-            cmd_args.extend(["--hardware", arguments["hardware"]])
-        if "sdk" in arguments:
-            cmd_args.extend(["--sdk", arguments["sdk"]])
-    
-    elif tool_name == "terraform_status":
-        config_dir = arguments["config_dir"]
-        show_outputs = arguments.get("show_outputs", True)
+                    output_text += "❌ **No local GPUs detected**\n\n"
+                    output_text += "💡 **Tip:** Install PyTorch or nvidia-smi for GPU detection\n"
+                    output_text += "   - CUDA: `pip install torch`\n"
+                    output_text += "   - Apple Silicon: PyTorch with MPS support\n"
         
-        # Fast status query using Terraform state
-        output_result = await execute_terraform_command(["terraform", "output", "-json"], config_dir)
-        
-        if output_result["success"] and show_outputs:
-            try:
-                outputs = json.loads(output_result["stdout"])
-                output_text = f"✅ Terraform Status (from state):\n\n"
-                
-                for key, value in outputs.items():
-                    if isinstance(value, dict) and "value" in value:
-                        output_text += f"**{key}:** {value['value']}\n"
-                
-                # Also show state summary
-                state_result = await execute_terraform_command(["terraform", "show", "-json"], config_dir)
-                if state_result["success"]:
-                    state_data = json.loads(state_result["stdout"])
-                    resource_count = len(state_data.get("values", {}).get("root_module", {}).get("resources", []))
-                    output_text += f"\n**Resources Managed:** {resource_count}\n"
-                    output_text += f"**State File:** Terraform managed\n"
-                
                 return CallToolResult(
                     content=[TextContent(type="text", text=output_text)]
                 )
-            except json.JSONDecodeError:
+    
+            if tool_name == "quote_gpu":
+                cmd_args.extend(["-g", arguments["gpu_type"]])
+                if "providers" in arguments:
+                    cmd_args.extend(["-p", arguments["providers"]])
+                if arguments.get("quick"):
+                    cmd_args.append("--quick")
+    
+            if tool_name == "provision_gpu":
+                # Use Terraform for all GPU provisioning (core IP)
+                gpu_type = arguments["gpu_type"]
+                count = arguments.get("count", 1)
+                providers = arguments.get("providers", ["runpod", "vastai", "lambda", "aws"])
+                max_price = arguments.get("max_price")
+                plan_only = arguments.get("plan_only", False)
+        
+                result = await execute_terraform_parallel(gpu_type, count, providers, max_price)
+        
+                if result["success"]:
+                    output_text = f"✅ GPU provisioning via Terraform successful!\n\n"
+                    output_text += f"**GPU Type:** {gpu_type}\n"
+                    output_text += f"**Count:** {count}\n"
+                    output_text += f"**Providers:** {', '.join(providers)}\n"
+            
+                    if result.get("terraform_outputs"):
+                        outputs = result["terraform_outputs"]
+                        if "instance_ids" in outputs:
+                            output_text += f"\n**Instance IDs:** {outputs['instance_ids']}\n"
+                        if "instance_ips" in outputs:
+                            output_text += f"**Instance IPs:** {outputs['instance_ips']}\n"
+                        if "provider_costs" in outputs:
+                            output_text += f"**Provider Costs:** {outputs['provider_costs']}\n"
+            
+                    output_text += f"\n**Terraform State:** Managed\n"
+                    output_text += f"**Full Output:**\n{result['stdout']}"
+            
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=output_text)]
+                    )
+                else:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ Terraform provisioning failed: {result['stderr']}")],
+                        isError=True
+                    )
+    
+            elif tool_name == "terraform_plan":
+                config_dir = arguments["config_dir"]
+                var_file = arguments.get("var_file")
+                destroy = arguments.get("destroy", False)
+        
+                cmd = ["terraform", "plan"]
+                if destroy:
+                    cmd.append("-destroy")
+                if var_file:
+                    cmd.extend(["-var-file", var_file])
+                cmd.append("-out=tfplan")
+        
+                result = await execute_terraform_command(cmd, config_dir)
+        
+                if result["success"]:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"✅ Terraform plan generated:\n\n{result['stdout']}")]
+                    )
+                else:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ Terraform plan failed: {result['stderr']}")],
+                        isError=True
+                    )
+    
+            elif tool_name == "terraform_apply":
+                config_dir = arguments["config_dir"]
+                try:
+                    config_dir = _validate_config_dir(config_dir)
+                except ValueError as e:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ {str(e)}")],
+                        isError=True
+                    )
+                plan_file = arguments.get("plan_file", "tfplan")
+                var_file = arguments.get("var_file")
+                auto_approve = arguments.get("auto_approve", True)
+        
+                cmd = ["terraform", "apply"]
+                if auto_approve:
+                    cmd.append("-auto-approve")
+                if plan_file:
+                    cmd.append(plan_file)
+                if var_file:
+                    cmd.extend(["-var-file", var_file])
+        
+                result = await execute_terraform_command(cmd, config_dir)
+        
+                if result["success"]:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"✅ Terraform apply successful:\n\n{result['stdout']}")]
+                    )
+                else:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ Terraform apply failed: {result['stderr']}")],
+                        isError=True
+                    )
+    
+            elif tool_name == "terraform_destroy":
+                config_dir = arguments["config_dir"]
+                try:
+                    config_dir = _validate_config_dir(config_dir)
+                except ValueError as e:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ {str(e)}")],
+                        isError=True
+                    )
+                var_file = arguments.get("var_file")
+                auto_approve = arguments.get("auto_approve", True)
+        
+                cmd = ["terraform", "destroy"]
+                if auto_approve:
+                    cmd.append("-auto-approve")
+                if var_file:
+                    cmd.extend(["-var-file", var_file])
+        
+                result = await execute_terraform_command(cmd, config_dir)
+        
+                if result["success"]:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"✅ Terraform destroy successful:\n\n{result['stdout']}")]
+                    )
+                else:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ Terraform destroy failed: {result['stderr']}")],
+                        isError=True
+                    )
+    
+            elif tool_name == "k8s_create":
+                cluster_name = arguments["cluster_name"]
+                gpu_type = arguments["gpu_type"]
+                node_count = arguments.get("count", 1)
+                multi_cloud = arguments.get("multi_cloud", False)
+                prefer_spot = arguments.get("prefer_spot", True)
+                use_terraform = arguments.get("use_terraform", True)
+        
+                if use_terraform:
+                    # Use persistent workspace so state survives for k8s_destroy
+                    ws_dir = _get_tf_workspace(f"k8s-{cluster_name}")
+                    try:
+                        # Generate K8s Terraform configuration
+                        k8s_config = generate_k8s_terraform_config(
+                            cluster_name, gpu_type, node_count, multi_cloud, prefer_spot
+                        )
+                
+                        # Write configuration files
+                        main_tf_path = os.path.join(ws_dir, "main.tf")
+                        with open(main_tf_path, 'w') as f:
+                            f.write(k8s_config)
+                
+                        # Initialize and apply Terraform
+                        init_result = await execute_terraform_command(["terraform", "init"], ws_dir)
+                        if not init_result["success"]:
+                            return CallToolResult(
+                                content=[TextContent(type="text", text=f"❌ Terraform init failed: {init_result['stderr']}")],
+                                isError=True
+                            )
+                
+                        apply_result = await execute_terraform_command(["terraform", "apply", "-auto-approve"], ws_dir)
+                
+                        if apply_result["success"]:
+                            output_text = f"✅ Kubernetes cluster created via Terraform!\n\n"
+                            output_text += f"**Cluster Name:** {cluster_name}\n"
+                            output_text += f"**GPU Type:** {gpu_type}\n"
+                            output_text += f"**Node Count:** {node_count}\n"
+                            output_text += f"**Multi-Cloud:** {multi_cloud}\n"
+                            output_text += f"**Spot Instances:** {prefer_spot}\n"
+                            output_text += f"\n**Terraform State:** Persisted at {ws_dir}\n"
+                            output_text += f"**Full Output:**\n{apply_result['stdout']}"
+                    
+                            return CallToolResult(
+                                content=[TextContent(type="text", text=output_text)]
+                            )
+                        else:
+                            return CallToolResult(
+                                content=[TextContent(type="text", text=f"❌ Terraform apply failed: {apply_result['stderr']}")],
+                                isError=True
+                            )
+                    except Exception as e:
+                        return CallToolResult(
+                            content=[TextContent(type="text", text=f"❌ K8s Terraform deployment failed: {str(e)}")],
+                            isError=True
+                        )
+                else:
+                    # Fall back to regular terradev command
+                    cmd_args.extend([cluster_name])
+                    cmd_args.extend(["--gpu", gpu_type])
+                    if "count" in arguments:
+                        cmd_args.extend(["--count", str(arguments["count"])])
+                    if multi_cloud:
+                        cmd_args.append("--multi-cloud")
+                    if prefer_spot:
+                        cmd_args.append("--prefer-spot")
+    
+            elif tool_name == "k8s_info":
+                cmd_args.append(arguments["cluster_name"])
+    
+            elif tool_name == "k8s_destroy":
+                cmd_args.append(arguments["cluster_name"])
+    
+            elif tool_name == "inferx_deploy":
+                model = arguments["model"]
+                gpu_type = arguments["gpu_type"]
+                endpoint_name = arguments.get("endpoint_name")
+                use_terraform = arguments.get("use_terraform", True)
+        
+                if use_terraform:
+                    # Use persistent workspace so state survives for endpoint teardown
+                    safe_ep = (endpoint_name or model).replace("/", "-").replace(":", "-")
+                    ws_dir = _get_tf_workspace(f"infer-{safe_ep}")
+                    try:
+                        # Generate inference Terraform configuration
+                        inference_config = generate_inference_terraform_config(model, gpu_type, endpoint_name)
+                
+                        # Write configuration files
+                        main_tf_path = os.path.join(ws_dir, "main.tf")
+                        with open(main_tf_path, 'w') as f:
+                            f.write(inference_config)
+                
+                        # Initialize and apply Terraform
+                        init_result = await execute_terraform_command(["terraform", "init"], ws_dir)
+                        if not init_result["success"]:
+                            return CallToolResult(
+                                content=[TextContent(type="text", text=f"❌ Terraform init failed: {init_result['stderr']}")],
+                                isError=True
+                            )
+                
+                        apply_result = await execute_terraform_command(["terraform", "apply", "-auto-approve"], ws_dir)
+                
+                        if apply_result["success"]:
+                            output_text = f"✅ Inference endpoint deployed via Terraform!\n\n"
+                            output_text += f"**Model:** {model}\n"
+                            output_text += f"**GPU Type:** {gpu_type}\n"
+                            output_text += f"**Endpoint Name:** {endpoint_name or 'auto-generated'}\n"
+                            output_text += f"\n**Terraform State:** Persisted at {ws_dir}\n"
+                            output_text += f"**Full Output:**\n{apply_result['stdout']}"
+                    
+                            return CallToolResult(
+                                content=[TextContent(type="text", text=output_text)]
+                            )
+                        else:
+                            return CallToolResult(
+                                content=[TextContent(type="text", text=f"❌ Terraform apply failed: {apply_result['stderr']}")],
+                                isError=True
+                            )
+                    except Exception as e:
+                        return CallToolResult(
+                            content=[TextContent(type="text", text=f"❌ Inference Terraform deployment failed: {str(e)}")],
+                            isError=True
+                        )
+                else:
+                    # Fall back to regular terradev command
+                    cmd_args.extend(["--model", model])
+                    cmd_args.extend(["--gpu-type", gpu_type])
+    
+            elif tool_name == "hf_space_deploy":
+                cmd_args.append(arguments["space_name"])
+                cmd_args.extend(["--model-id", arguments["model_id"]])
+                cmd_args.extend(["--template", arguments["template"]])
+                if "hardware" in arguments:
+                    cmd_args.extend(["--hardware", arguments["hardware"]])
+                if "sdk" in arguments:
+                    cmd_args.extend(["--sdk", arguments["sdk"]])
+    
+            elif tool_name == "terraform_status":
+                config_dir = arguments["config_dir"]
+                show_outputs = arguments.get("show_outputs", True)
+        
+                # Fast status query using Terraform state
+                output_result = await execute_terraform_command(["terraform", "output", "-json"], config_dir)
+        
+                if output_result["success"] and show_outputs:
+                    try:
+                        outputs = json.loads(output_result["stdout"])
+                        output_text = f"✅ Terraform Status (from state):\n\n"
+                
+                        for key, value in outputs.items():
+                            if isinstance(value, dict) and "value" in value:
+                                output_text += f"**{key}:** {value['value']}\n"
+                
+                        # Also show state summary
+                        state_result = await execute_terraform_command(["terraform", "show", "-json"], config_dir)
+                        if state_result["success"]:
+                            state_data = json.loads(state_result["stdout"])
+                            resource_count = len(state_data.get("values", {}).get("root_module", {}).get("resources", []))
+                            output_text += f"\n**Resources Managed:** {resource_count}\n"
+                            output_text += f"**State File:** Terraform managed\n"
+                
+                        return CallToolResult(
+                            content=[TextContent(type="text", text=output_text)]
+                        )
+                    except json.JSONDecodeError:
+                        return CallToolResult(
+                            content=[TextContent(type="text", text=f"✅ Terraform Status:\n\n{output_result['stdout']}")]
+                        )
+                else:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text=f"❌ Terraform status query failed: {output_result['stderr']}")],
+                        isError=True
+                    )
+    
+            elif tool_name == "status":
+                if arguments.get("live"):
+                    cmd_args.append("--live")
+    
+            elif tool_name == "manage_instance":
+                cmd_args.extend(["-i", arguments["instance_id"]])
+                cmd_args.extend(["-a", arguments["action"]])
+    
+            elif tool_name == "analytics":
+                if "days" in arguments:
+                    cmd_args.extend(["--days", str(arguments["days"])])
+    
+            elif tool_name == "setup_provider":
+                cmd_args.append(arguments["provider"])
+                if arguments.get("quick"):
+                    cmd_args.append("--quick")
+    
+            elif tool_name == "configure_provider":
+                cmd_args.extend(["--provider", arguments["provider"]])
+    
+            # ── v3.2.0 Handlers ──────────────────────────────────────────────────
+
+            elif tool_name == "infer_route":
+                # Semantic-aware inference routing via terradev inference route
+                cmd_args = ["inference", "route"]
+                if "model" in arguments:
+                    cmd_args.extend(["--model", arguments["model"]])
+                strategy = arguments.get("strategy", "latency")
+                cmd_args.extend(["--strategy", strategy])
+                if arguments.get("measure"):
+                    cmd_args.append("--measure")
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = "🧠 **Semantic Inference Routing**\n\n"
+                if result["success"]:
+                    output_text += f"**Strategy:** {strategy}\n"
+                    output_text += f"**Signals:** modality, complexity, domain, language, safety, keywords\n"
+                    output_text += f"**NUMA scoring:** enabled\n\n"
+                    output_text += output
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 **Tip:** Register inference endpoints first with:\n"
+                    output_text += "   `terradev inference deploy --provider runpod --model <model>`\n"
+                    output_text += "   Then route with: `terradev inference route --strategy latency`"
+        
                 return CallToolResult(
-                    content=[TextContent(type="text", text=f"✅ Terraform Status:\n\n{output_result['stdout']}")]
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
                 )
-        else:
-            return CallToolResult(
-                content=[TextContent(type="text", text=f"❌ Terraform status query failed: {output_result['stderr']}")],
-                isError=True
-            )
     
-    elif tool_name == "status":
-        if arguments.get("live"):
-            cmd_args.append("--live")
-    
-    elif tool_name == "manage_instance":
-        cmd_args.extend(["-i", arguments["instance_id"]])
-        cmd_args.extend(["-a", arguments["action"]])
-    
-    elif tool_name == "analytics":
-        if "days" in arguments:
-            cmd_args.extend(["--days", str(arguments["days"])])
-    
-    elif tool_name == "setup_provider":
-        cmd_args.append(arguments["provider"])
-        if arguments.get("quick"):
-            cmd_args.append("--quick")
-    
-    elif tool_name == "configure_provider":
-        cmd_args.extend(["--provider", arguments["provider"]])
-    
-    # ── v3.2.0 Handlers ──────────────────────────────────────────────────
-
-    elif tool_name == "infer_route":
-        # Semantic-aware inference routing via terradev inference route
-        cmd_args = ["inference", "route"]
-        if "model" in arguments:
-            cmd_args.extend(["--model", arguments["model"]])
-        strategy = arguments.get("strategy", "latency")
-        cmd_args.extend(["--strategy", strategy])
-        if arguments.get("measure"):
-            cmd_args.append("--measure")
+            elif tool_name == "infer_route_disagg":
+                # Disaggregated prefill/decode routing
+                cmd_args = ["inference", "route", "--disagg"]
+                cmd_args.extend(["--model", arguments["model"]])
+                if arguments.get("check_health", True):
+                    cmd_args.append("--check")
         
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
         
-        output_text = "🧠 **Semantic Inference Routing**\n\n"
-        if result["success"]:
-            output_text += f"**Strategy:** {strategy}\n"
-            output_text += f"**Signals:** modality, complexity, domain, language, safety, keywords\n"
-            output_text += f"**NUMA scoring:** enabled\n\n"
-            output_text += output
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 **Tip:** Register inference endpoints first with:\n"
-            output_text += "   `terradev inference deploy --provider runpod --model <model>`\n"
-            output_text += "   Then route with: `terradev inference route --strategy latency`"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "infer_route_disagg":
-        # Disaggregated prefill/decode routing
-        cmd_args = ["inference", "route", "--disagg"]
-        cmd_args.extend(["--model", arguments["model"]])
-        if arguments.get("check_health", True):
-            cmd_args.append("--check")
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = "⚡ **Disaggregated Prefill/Decode Routing (DistServe)**\n\n"
-        if result["success"]:
-            output_text += f"**Model:** {arguments['model']}\n"
-            output_text += "**Architecture:** DistServe — PREFILL (compute-bound) → DECODE (memory-bound)\n"
-            output_text += "**KV Cache Handoff:** tracked via PrefillDecodeTracker\n\n"
-            output_text += output
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 **Tip:** Disaggregated routing requires endpoints tagged with phase:\n"
-            output_text += "   PREFILL endpoints: high-FLOPS GPUs (H100 SXM)\n"
-            output_text += "   DECODE endpoints: high-bandwidth GPUs (H200, MI300X)\n"
-            output_text += "   Register with: `terradev inference deploy --phase prefill --gpu H100`"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "infer_status":
-        cmd_args = ["inference", "status"]
-        if arguments.get("check"):
-            cmd_args.append("--check")
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = "📊 **Inference Endpoint Status**\n\n"
-        if result["success"]:
-            output_text += output
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 No inference endpoints registered. Deploy one with:\n"
-            output_text += "   `terradev inference deploy --provider runpod --model <model> --gpu H100`"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "infer_failover":
-        cmd_args = ["inference", "failover"]
-        if arguments.get("dry_run"):
-            cmd_args.append("--dry-run")
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = "🔄 **Inference Auto-Failover**\n\n"
-        if result["success"]:
-            output_text += output
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 Register backup endpoints with:\n"
-            output_text += "   `terradev inference deploy --provider <backup> --model <model> --backup`"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "gpu_topology":
-        cmd_args = ["inference", "topology"]
-        gpu_arch = arguments.get("gpu_arch", "auto")
-        if gpu_arch and gpu_arch != "auto":
-            cmd_args.extend(["--arch", gpu_arch])
-        if arguments.get("generate_env", True):
-            cmd_args.append("--env")
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = "🔬 **GPU NUMA Topology Report**\n\n"
-        if result["success"]:
-            output_text += output
-            if arguments.get("generate_env", True):
-                output_text += "\n\n**XCD-Aware Environment Variables Generated**\n"
-                output_text += "Apply these to your vLLM/SGLang process for optimal attention kernel performance.\n"
-        else:
-            # Provide useful topology info even without live GPUs
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "📋 **Reference: Intra-GPU NUMA Topology**\n\n"
-            output_text += "| GPU | XCDs | HBM | Architecture |\n"
-            output_text += "|-----|------|-----|-------------|\n"
-            output_text += "| MI300X | 8 XCDs | 192GB HBM3 | CDNA3 chiplet |\n"
-            output_text += "| MI300A | 6 XCDs | 128GB HBM3 | CDNA3 APU |\n"
-            output_text += "| H200 | 1 (unified) | 141GB HBM3e | Hopper |\n"
-            output_text += "| H100 SXM | 1 (unified) | 80GB HBM3 | Hopper |\n"
-            output_text += "| A100 | 1 (unified) | 80GB HBM2e | Ampere |\n\n"
-            output_text += "💡 **XCD-aware env vars for MI300X:**\n"
-            output_text += "```\n"
-            output_text += "AITER_XCD_AWARE_ATTENTION=1\n"
-            output_text += "CK_BLOCK_MAPPING_POLICY=xcd_aware\n"
-            output_text += "NCCL_INTRA_GPU_NUMA=1\n"
-            output_text += "```"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "price_intel":
-        gpu_type = arguments["gpu_type"]
-        days = arguments.get("days", 7)
-        cmd_args = ["analytics", "--price-intel", "--gpu", gpu_type, "--days", str(days)]
-        if "provider" in arguments:
-            cmd_args.extend(["--provider", arguments["provider"]])
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = f"📈 **GPU Price Intelligence — {gpu_type}**\n\n"
-        if result["success"]:
-            output_text += f"**Period:** {days} days\n"
-            output_text += "**Metrics:** delta (δ), gamma (γ), realized volatility (σ)\n\n"
-            output_text += output
-        else:
-            # Still useful — run a fresh quote to seed the price tick db
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 **Tip:** Price intelligence requires historical data. Seed it with:\n"
-            output_text += f"   `terradev quote -g {gpu_type}` (run periodically to build history)\n\n"
-            output_text += "**Metrics available after seeding:**\n"
-            output_text += "- **Delta (δ):** Rate of price change ($/hr/day)\n"
-            output_text += "- **Gamma (γ):** Acceleration of price change\n"
-            output_text += "- **Realized Volatility (σ):** Annualized price volatility\n"
-            output_text += "- **Cheapest Window:** Best time to provision\n"
-            output_text += "- **Arbitrage Spread:** Max price difference across providers"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "moe_deploy":
-        model_id = arguments["model_id"]
-        gpu_type = arguments["gpu_type"]
-        tp_size = arguments.get("tp_size", 8)
-        backend = arguments.get("backend", "vllm")
-        quantization = arguments.get("quantization", "fp8")
-        dry_run = arguments.get("dry_run", False)
-        
-        cmd_args = ["provision", "--task", "clusters/moe-template/task.yaml",
-                     "--set", f"model_id={model_id}",
-                     "--set", f"tp_size={tp_size}",
-                     "--set", f"gpu_type={gpu_type}",
-                     "--set", f"backend={backend}",
-                     "--set", f"quantization={quantization}"]
-        if dry_run:
-            cmd_args.append("--dry-run")
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = f"🧬 **MoE Cluster Deployment**\n\n"
-        output_text += f"**Model:** {model_id}\n"
-        output_text += f"**GPU:** {gpu_type} × {tp_size} (TP={tp_size})\n"
-        output_text += f"**Backend:** {backend}\n"
-        output_text += f"**Quantization:** {quantization}\n"
-        output_text += f"**Dry Run:** {dry_run}\n\n"
-        output_text += "💰 **Auto-Applied Cost Optimizations:**\n"
-        output_text += "• KV Cache Offloading → CPU DRAM (up to 9x throughput)\n"
-        output_text += "• MTP Speculative Decoding (up to 2.8x generation speed)\n"
-        output_text += "• Sleep Mode (18-200x faster than cold restart on idle)\n"
-        output_text += "• Expert Load Balancing + DeepEP/DeepGEMM kernels\n\n"
-        
-        if result["success"]:
-            output_text += output
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 **Manual deployment:**\n"
-            output_text += f"```bash\n"
-            output_text += f"terradev provision --task clusters/moe-template/task.yaml \\\n"
-            output_text += f"  --set model_id={model_id} --set tp_size={tp_size}\n"
-            output_text += f"```\n\n"
-            output_text += "**Or via Kubernetes:**\n"
-            output_text += f"```bash\n"
-            output_text += f"kubectl apply -f clusters/moe-template/k8s/\n"
-            output_text += f"```"
-        
-        output_text += "\n\n🔗 **Next:** Use `lora_add` to hot-load fine-tuned adapters onto this endpoint."
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    # ── v3.5.0 Handlers: Multi-LoRA ───────────────────────────────────
-
-    elif tool_name == "lora_list":
-        endpoint = arguments["endpoint"]
-        api_key = arguments.get("api_key", "")
-        cmd_args = ["lora", "list", "-e", endpoint]
-        if api_key:
-            cmd_args.extend(["--api-key", api_key])
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = f"🔍 **LoRA Adapters on {endpoint}**\n\n"
-        output_text += output if output.strip() else "No adapters loaded.\n"
-        output_text += "\n💡 Use `lora_add` to hot-load a fine-tuned adapter."
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "lora_add":
-        endpoint = arguments["endpoint"]
-        name = arguments["name"]
-        path = arguments["path"]
-        api_key = arguments.get("api_key", "")
-        cmd_args = ["lora", "add", "-e", endpoint, "-n", name, "-p", path]
-        if api_key:
-            cmd_args.extend(["--api-key", api_key])
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        if result["success"]:
-            output_text = f"✅ **Adapter '{name}' loaded on {endpoint}**\n\n"
-            output_text += f"Use in API requests: `\"model\": \"{name}\"`\n\n"
-            output_text += f"```bash\n"
-            output_text += f"curl {endpoint}/v1/chat/completions \\\n"
-            output_text += f"  -d '{{\"model\": \"{name}\", \"messages\": [...]}}' \n"
-            output_text += f"```"
-        else:
-            output_text = f"❌ **Failed to load adapter '{name}'**\n\n{output}"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    elif tool_name == "lora_remove":
-        endpoint = arguments["endpoint"]
-        name = arguments["name"]
-        api_key = arguments.get("api_key", "")
-        cmd_args = ["lora", "remove", "-e", endpoint, "-n", name]
-        if api_key:
-            cmd_args.extend(["--api-key", api_key])
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        if result["success"]:
-            output_text = f"✅ **Adapter '{name}' unloaded from {endpoint}**\n"
-            output_text += "GPU memory freed for other adapters."
-        else:
-            output_text = f"❌ **Failed to unload adapter '{name}'**\n\n{output}"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    # ── v3.4.0 Handlers ──────────────────────────────────────────────────
-
-    elif tool_name == "train":
-        cmd_args = ["train", "--script", arguments["script"]]
-        if "framework" in arguments:
-            cmd_args.extend(["--framework", arguments["framework"]])
-        if "from_provision" in arguments:
-            cmd_args.extend(["--from-provision", arguments["from_provision"]])
-        elif "nodes" in arguments:
-            for node in arguments["nodes"]:
-                cmd_args.extend(["--node", node])
-        if "gpus_per_node" in arguments:
-            cmd_args.extend(["--gpus-per-node", str(arguments["gpus_per_node"])])
-        if "script_args" in arguments:
-            cmd_args.extend(["--", arguments["script_args"]])
-
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🚀 **Training Launch**\n\n"
-        if result["success"]:
-            output_text += f"**Script:** {arguments['script']}\n"
-            output_text += f"**Framework:** {arguments.get('framework', 'torchrun')}\n\n"
-            output_text += output
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 **Tip:** Provision GPU nodes first:\n"
-            output_text += "   `terradev provision -g H100 -n 4`\n"
-            output_text += "   Then: `terradev train --script train.py --from-provision latest`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "train_status":
-        cmd_args = ["train-status"]
-        if "job_id" in arguments and arguments["job_id"]:
-            cmd_args.extend(["--job", arguments["job_id"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "📋 **Training Jobs**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "train_monitor":
-        cmd_args = ["monitor", "--job", arguments["job_id"]]
-        if "cost_rate" in arguments:
-            cmd_args.extend(["--cost-rate", str(arguments["cost_rate"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "📊 **GPU Monitor**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "checkpoint_list":
-        cmd_args = ["checkpoint", "list", "--job", arguments["job_id"]]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "💾 **Checkpoints**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "checkpoint_save":
-        cmd_args = ["checkpoint", "save", "--job", arguments["job_id"]]
-        if "step" in arguments:
-            cmd_args.extend(["--step", str(arguments["step"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "💾 **Checkpoint Save**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "preflight":
-        cmd_args = ["preflight"]
-        if "from_provision" in arguments:
-            cmd_args.extend(["--from-provision", arguments["from_provision"]])
-        elif "nodes" in arguments:
-            for node in arguments["nodes"]:
-                cmd_args.extend(["--node", node])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "✅ **Preflight Validation**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "price_discovery":
-        cmd_args = ["price-discovery", "--gpu-type", arguments["gpu_type"]]
-        if "region" in arguments:
-            cmd_args.extend(["--region", arguments["region"]])
-        if "hours" in arguments:
-            cmd_args.extend(["--hours", str(arguments["hours"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"💰 **Price Discovery — {arguments['gpu_type']}**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "gitops_init":
-        repo = arguments["repo"]
-        tool = arguments.get("tool", "argocd")
-        provider = arguments.get("provider", "github")
-        cluster = arguments.get("cluster", "production")
-        
-        cmd_args = ["gitops", "init",
-                     "--provider", provider,
-                     "--repo", repo,
-                     "--tool", tool,
-                     "--cluster", cluster]
-        
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        
-        output_text = f"🔧 **GitOps Repository Initialized**\n\n"
-        if result["success"]:
-            output_text += f"**Repository:** {repo}\n"
-            output_text += f"**Tool:** {tool}\n"
-            output_text += f"**Provider:** {provider}\n"
-            output_text += f"**Cluster:** {cluster}\n\n"
-            output_text += output
-            output_text += "\n\n**Next steps:**\n"
-            output_text += f"1. `terradev gitops bootstrap --tool {tool} --cluster {cluster}`\n"
-            output_text += f"2. `terradev gitops sync --cluster {cluster} --environment prod`\n"
-            output_text += f"3. `terradev gitops validate --dry-run --cluster {cluster}`"
-        else:
-            output_text += f"⚠️ {output}"
-        
-        return CallToolResult(
-            content=[TextContent(type="text", text=output_text)],
-            isError=not result["success"]
-        )
-    
-    # ── v2.0.0 Handlers — Complete Agentic Loop ────────────────────────
-
-    elif tool_name == "train_stop":
-        cmd_args = ["train-stop", "--job-id", arguments["job_id"], "-f", "json"]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "⏹️ **Training Stop**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Check final status with `train_status`, then optionally `train_resume` later."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "train_resume":
-        cmd_args = ["train-resume", "--job-id", arguments["job_id"], "-f", "json"]
-        if arguments.get("checkpoint_id"):
-            cmd_args.extend(["--checkpoint-id", arguments["checkpoint_id"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "▶️ **Training Resume**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Monitor progress with `train_monitor`. Check `train_status` for ETA."
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 **Tip:** Ensure the job has checkpoints: `checkpoint_list`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "checkpoint_restore":
-        cmd_args = ["checkpoint", "restore", "--job-id", arguments["job_id"], "-f", "json"]
-        if arguments.get("step"):
-            cmd_args.extend(["--step", str(arguments["step"])])
-        if arguments.get("checkpoint_id"):
-            cmd_args.extend(["--checkpoint-id", arguments["checkpoint_id"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "💾 **Checkpoint Restore**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Resume training with `train_resume` or promote with `checkpoint_promote`."
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "💡 List available checkpoints: `checkpoint_list`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "checkpoint_promote":
-        cmd_args = ["checkpoint", "promote", "--job-id", arguments["job_id"],
-                     "--checkpoint-id", arguments["checkpoint_id"],
-                     "--dest", arguments["dest"], "-f", "json"]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🏆 **Checkpoint Promoted**\n\n"
-        if result["success"]:
-            output_text += f"**Destination:** {arguments['dest']}\n\n"
-            output_text += output
-            output_text += "\n\n**suggest_action:** Deploy for inference with `infer_deploy` or `inferx_deploy`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "checkpoint_delete":
-        cmd_args = ["checkpoint", "delete", "--job-id", arguments["job_id"],
-                     "--checkpoint-id", arguments["checkpoint_id"], "-f", "json"]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🗑️ **Checkpoint Deleted**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "stage":
-        cmd_args = ["stage", "--dataset", arguments["dataset"]]
-        if arguments.get("target_regions"):
-            cmd_args.extend(["--target-regions", arguments["target_regions"]])
-        if arguments.get("compression"):
-            cmd_args.extend(["--compression", arguments["compression"]])
-        if arguments.get("plan_only"):
-            cmd_args.append("--plan-only")
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "📦 **Data Staging**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Data is staged. Proceed with `train` to start training or `preflight` to validate nodes."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "infer_deploy":
-        model_path = arguments["model_path"]
-        name = arguments["name"]
-        # Cost guardrail: estimate and warn
-        est_cost = 0.0
-        gpu_type = arguments.get("gpu_type", "A100")
-        gpu_costs = {"H100": 3.50, "A100": 2.20, "A10G": 1.10, "L40S": 1.80, "L4": 0.80, "T4": 0.50}
-        est_cost = gpu_costs.get(gpu_type, 2.00) * arguments.get("max_workers", 3)
-
-        if arguments.get("dry_run"):
-            output_text = "📋 **Inference Deployment Plan (Dry Run)**\n\n"
-            output_text += f"**Model:** {model_path}\n"
-            output_text += f"**Endpoint:** {name}\n"
-            output_text += f"**GPU:** {gpu_type}\n"
-            output_text += f"**Workers:** {arguments.get('min_workers', 0)}-{arguments.get('max_workers', 3)}\n"
-            output_text += f"**Idle Timeout:** {arguments.get('idle_timeout', 300)}s\n"
-            output_text += f"**Estimated Max Cost:** ${est_cost:.2f}/hr\n\n"
-            output_text += "**requires_confirmation:** true\n"
-            output_text += f"**estimated_cost:** ${est_cost:.2f}/hr (max {arguments.get('max_workers', 3)} workers × ${gpu_costs.get(gpu_type, 2.00):.2f}/hr)\n\n"
-            budget_rate = gpu_costs.get(gpu_type, 2.00)
-            output_text += f"**suggest_action:** Dry run complete: ${est_cost:.2f}/hr for {arguments.get('max_workers', 3)} workers. This requires confirmation — the cost scaler enforces a ${budget_rate:.2f}/hr-per-worker guardrail. Call `infer_deploy` without `dry_run` to execute."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-
-        cmd_args = ["infer-deploy", model_path, "--name", name]
-        if arguments.get("provider"):
-            cmd_args.extend(["--provider", arguments["provider"]])
-        if arguments.get("gpu_type"):
-            cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
-        if "idle_timeout" in arguments:
-            cmd_args.extend(["--idle-timeout", str(arguments["idle_timeout"])])
-        if arguments.get("cost_optimize"):
-            cmd_args.append("--cost-optimize")
-        if "min_workers" in arguments:
-            cmd_args.extend(["--min-workers", str(arguments["min_workers"])])
-        if "max_workers" in arguments:
-            cmd_args.extend(["--max-workers", str(arguments["max_workers"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🚀 **Inference Deployment**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += f"\n\n**estimated_cost:** ${est_cost:.2f}/hr (max)\n"
-            output_text += f"**suggest_action:** Deployment active at ${est_cost:.2f}/hr (max). The orchestrator will enforce idle timeout and auto-scale constraints. Monitor: `infer_status`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "up":
-        cmd_args = ["up", "--job", arguments["job"]]
-        if arguments.get("gpu_type"):
-            cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
-        if arguments.get("gpu_count"):
-            cmd_args.extend(["--count", str(arguments["gpu_count"])])
-        if arguments.get("ttl"):
-            cmd_args.extend(["--ttl", arguments["ttl"]])
-        if arguments.get("budget"):
-            cmd_args.extend(["--budget", str(arguments["budget"])])
-        if arguments.get("region"):
-            cmd_args.extend(["--region", arguments["region"]])
-        if arguments.get("fix_drift"):
-            cmd_args.append("--fix-drift")
-        # Cost guardrail
-        gpu_type = arguments.get("gpu_type", "A100")
-        gpu_count = arguments.get("gpu_count", 1)
-        gpu_costs = {"H100": 3.50, "A100": 2.20, "A10G": 1.10, "L40S": 1.80, "L4": 0.80, "T4": 0.50}
-        est_hourly = gpu_costs.get(gpu_type, 2.00) * gpu_count
-        hours = arguments.get("hours", 1.0)
-        est_total = est_hourly * hours
-
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "⬆️ **Manifest-Cached Provision**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += f"\n\n**estimated_cost:** ${est_hourly:.2f}/hr × {hours}h = ${est_total:.2f}\n"
-            if est_total > 50:
-                output_text += "⚠️ **Cost Warning:** Estimated spend exceeds $50. Monitor with `status`.\n"
-            output_text += f"**suggest_action:** Infrastructure provisioned via manifest-cached DAG ({gpu_count}× {gpu_type}, ${est_hourly:.2f}/hr). Drift detection is active. Next: `preflight` to validate nodes, then `train` to launch."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "rollback":
-        cmd_args = ["rollback", arguments["job_version"]]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "⏪ **Rollback**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Check current state with `manifests` and verify with `status`."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 List versions: `manifests`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "manifests":
-        cmd_args = ["manifests"]
-        if arguments.get("job"):
-            cmd_args.extend(["--job", arguments["job"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "📋 **Cached Manifests**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "smart_deploy":
-        cmd_args = ["smart-deploy", "--image", arguments["image"], "--workload", arguments["workload"]]
-        if arguments.get("gpu_type"):
-            cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
-        if arguments.get("budget"):
-            cmd_args.extend(["--budget", str(arguments["budget"])])
-        if arguments.get("option") is not None:
-            cmd_args.extend(["--option", str(arguments["option"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🧠 **Smart Deployment**\n\n"
-        if result["success"]:
-            output_text += output
-            if arguments.get("option") is None:
-                output_text += "\n\n**requires_confirmation:** true\n"
-                output_text += "**suggest_action:** Options ranked by cost/risk. Selection requires confirmation — the deployment graph enforces manifest checksums and drift detection before applying. Execute with `smart_deploy` and `option` parameter."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "helm_generate":
-        cmd_args = ["helm-generate", "--workload", arguments["workload"], "--image", arguments["image"]]
-        if arguments.get("gpu_type"):
-            cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
-        if arguments.get("replicas"):
-            cmd_args.extend(["--replicas", str(arguments["replicas"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "⎈ **Helm Chart Generated**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Apply with `kubectl apply -f` or deploy to cluster with `k8s_create`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "gitops_bootstrap":
-        tool = arguments["tool"]
-        cluster = arguments["cluster"]
-        cmd_args = ["gitops", "bootstrap", "--tool", tool, "--cluster", cluster]
-        if arguments.get("namespace"):
-            cmd_args.extend(["--namespace", arguments["namespace"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"🔧 **GitOps Bootstrap ({tool})**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += f"\n\n**suggest_action:** Sync with `gitops_sync --cluster {cluster}`. Validate with `gitops_validate`."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 Initialize first: `gitops_init`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "gitops_sync":
-        cluster = arguments["cluster"]
-        cmd_args = ["gitops", "sync", "--cluster", cluster]
-        if arguments.get("environment"):
-            cmd_args.extend(["--environment", arguments["environment"]])
-        if arguments.get("tool"):
-            cmd_args.extend(["--tool", arguments["tool"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"🔄 **GitOps Sync — {cluster}**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Validate sync with `gitops_validate`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "gitops_validate":
-        cmd_args = ["gitops", "validate"]
-        if arguments.get("cluster"):
-            cmd_args.extend(["--cluster", arguments["cluster"]])
-        if arguments.get("dry_run", True):
-            cmd_args.append("--dry-run")
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "✅ **GitOps Validation**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "orchestrator_start":
-        cmd_args = ["orchestrator-start"]
-        if arguments.get("gpu_id") is not None:
-            cmd_args.extend(["--gpu-id", str(arguments["gpu_id"])])
-        if arguments.get("memory_gb"):
-            cmd_args.extend(["--memory-gb", str(arguments["memory_gb"])])
-        if arguments.get("policy"):
-            cmd_args.extend(["--policy", arguments["policy"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🎛️ **Model Orchestrator Started**\n\n"
-        if result["success"]:
-            output_text += output
-            gpu_id = arguments.get('gpu_id', 0)
-            memory_gb = arguments.get('memory_gb', 80)
-            policy = arguments.get('policy', 'billing_optimized')
-            output_text += f"\n\n**suggest_action:** Orchestrator is enforcing memory invariants on GPU {gpu_id} ({memory_gb}GB, {policy} policy). Register models to enter the scheduling graph: `orchestrator_register`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "orchestrator_register":
-        cmd_args = ["orchestrator-register", arguments["model_id"], arguments["model_path"]]
-        if arguments.get("framework"):
-            cmd_args.extend(["--framework", arguments["framework"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"📝 **Model Registered: {arguments['model_id']}**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += f"\n\n**suggest_action:** Model `{arguments['model_id']}` is now in the scheduling graph. The orchestrator will enforce memory and cost constraints on load. Next: `orchestrator_load`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "orchestrator_load":
-        cmd_args = ["orchestrator-load", arguments["model_id"]]
-        if arguments.get("force"):
-            cmd_args.append("--force")
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"📥 **Model Loaded: {arguments['model_id']}**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Model loaded within memory budget. The orchestrator will auto-evict if idle >15min under billing-optimized policy. Verify inference: `orchestrator_infer`."
-        else:
-            output_text += f"⚠️ Load blocked: {output}\n\nThe cost scaler or memory invariant rejected this load. Use `--force` to override constraints, or free memory with `orchestrator_evict`."
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "orchestrator_evict":
-        cmd_args = ["orchestrator-evict", arguments["model_id"]]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"📤 **Model Evicted: {arguments['model_id']}**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "orchestrator_status":
-        cmd_args = ["orchestrator-status"]
-        if arguments.get("model_id"):
-            cmd_args.append(arguments["model_id"])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🎛️ **Orchestrator Status**\n\n"
-        if result["success"]:
-            output_text += output
-            # Agent recommendations based on output
-            if "utilization" in output.lower():
-                output_text += "\n\n**recommend:** "
-                if "90%" in output or "95%" in output or "100%" in output:
-                    output_text += "Memory invariant near threshold. Eviction policy will auto-reclaim from lowest-priority idle models. Manual override: `orchestrator_evict`."
-                elif "10%" in output or "15%" in output or "20%" in output:
-                    output_text += "Memory underutilized — scheduling graph has capacity. Load more models with `orchestrator_load` to increase warm pool coverage."
+                output_text = "⚡ **Disaggregated Prefill/Decode Routing (DistServe)**\n\n"
+                if result["success"]:
+                    output_text += f"**Model:** {arguments['model']}\n"
+                    output_text += "**Architecture:** DistServe — PREFILL (compute-bound) → DECODE (memory-bound)\n"
+                    output_text += "**KV Cache Handoff:** tracked via PrefillDecodeTracker\n\n"
+                    output_text += output
                 else:
-                    output_text += "Memory utilization within policy bounds. The orchestrator is maintaining headroom for burst loads."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 Start orchestrator first: `orchestrator_start`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "orchestrator_infer":
-        cmd_args = ["orchestrator-infer", arguments["model_id"]]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"⚡ **Inference Test: {arguments['model_id']}**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "warm_pool_start":
-        cmd_args = ["warm-pool-start"]
-        if arguments.get("strategy"):
-            cmd_args.extend(["--strategy", arguments["strategy"]])
-        if arguments.get("max_warm"):
-            cmd_args.extend(["--max-warm", str(arguments["max_warm"])])
-        if arguments.get("min_warm"):
-            cmd_args.extend(["--min-warm", str(arguments["min_warm"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🔥 **Warm Pool Started**\n\n"
-        if result["success"]:
-            output_text += output
-            strategy = arguments.get('strategy', 'traffic_based')
-            max_warm = arguments.get('max_warm', 10)
-            min_warm = arguments.get('min_warm', 3)
-            output_text += f"\n\n**suggest_action:** Warm pool enforcing [{min_warm}, {max_warm}] model bounds under {strategy} policy. Register models to enter the warming graph: `warm_pool_register`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "warm_pool_status":
-        cmd_args = ["warm-pool-status"]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🔥 **Warm Pool Status**\n\n"
-        if result["success"]:
-            output_text += output
-            # Agent recommendation
-            output_text += "\n\n**recommend:** "
-            if "hit rate" in output.lower():
-                output_text += "The warm pool enforces model bounds and eviction policy. If hit rate is below 80%, the pool's constraints may be too aggressive — consider increasing `max_warm` or switching strategy."
-            else:
-                output_text += "Warm pool is enforcing its scheduling invariants. Cold starts are being minimized within the configured bounds."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 Start warm pool first: `warm_pool_start`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "cost_scaler_start":
-        cmd_args = ["cost-scaler-start"]
-        if arguments.get("strategy"):
-            cmd_args.extend(["--strategy", arguments["strategy"]])
-        if arguments.get("budget"):
-            cmd_args.extend(["--budget", str(arguments["budget"])])
-        if arguments.get("cost_per_gb"):
-            cmd_args.extend(["--cost-per-gb", str(arguments["cost_per_gb"])])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "💰 **Cost Scaler Started**\n\n"
-        if result["success"]:
-            output_text += output
-            strategy = arguments.get('strategy', 'balance_cost_latency')
-            budget = arguments.get('budget', 15.0)
-            output_text += f"\n\n**suggest_action:** Cost scaler enforcing ${budget:.2f}/hr budget under {strategy} policy. The scaler will block loads that exceed budget constraints. Monitor: `cost_scaler_status`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "cost_scaler_status":
-        cmd_args = ["cost-scaler-status"]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "💰 **Cost Scaler Status**\n\n"
-        if result["success"]:
-            output_text += output
-            # Agent recommendations
-            output_text += "\n\n**recommend:** "
-            if "budget" in output.lower() and ("exceed" in output.lower() or "over" in output.lower()):
-                output_text += "⚠️ Budget constraint active: the scaler will block new model loads until utilization drops below 80%. Reduce spend with `orchestrator_evict` or switch to `minimize_cost` strategy."
-            elif "under" in output.lower():
-                output_text += "Budget constraint has headroom. The scaler permits new loads within the remaining budget envelope."
-            else:
-                output_text += "Cost invariants holding. The scaler is maintaining spend within configured bounds."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 Start cost scaler first: `cost_scaler_start`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "inferx_configure":
-        cmd_args = ["inferx", "configure", "--api-key", arguments["api_key"]]
-        if arguments.get("endpoint"):
-            cmd_args.extend(["--endpoint", arguments["endpoint"]])
-        if arguments.get("region"):
-            cmd_args.extend(["--region", arguments["region"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🔑 **InferX Configured**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Deploy a model with `inferx_deploy` or check quotes with `inferx_quote`."
-        else:
-            output_text += f"⚠️ {output}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "inferx_delete":
-        cmd_args = ["inferx", "delete", "--model-id", arguments["model_id"]]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"🗑️ **InferX Deployment Deleted: {arguments['model_id']}**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "inferx_usage":
-        cmd_args = ["inferx", "usage"]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "📊 **InferX Usage**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Optimize costs with `inferx_optimize`."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 Configure InferX first: `inferx_configure`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "inferx_quote":
-        cmd_args = ["inferx", "quote"]
-        if arguments.get("gpu_type"):
-            cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
-        if arguments.get("region"):
-            cmd_args.extend(["--region", arguments["region"]])
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "💰 **InferX Pricing Quote**\n\n"
-        if result["success"]:
-            output_text += output
-            output_text += "\n\n**suggest_action:** Deploy with `inferx_deploy` at these rates."
-        else:
-            output_text += f"⚠️ {output}\n\n💡 Configure InferX first: `inferx_configure`"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "hf_space_status":
-        cmd_args = ["hf-space", "--status", arguments["space_name"]]
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = f"🤗 **HF Space Status: {arguments['space_name']}**\n\n" + output
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "run_workflow":
-        # Workflow primitives — runs a YAML pipeline or built-in template
-        if arguments.get("template"):
-            cmd_args = ["workflow", "run", "--template", arguments["template"]]
-        elif arguments.get("workflow"):
-            cmd_args = ["workflow", "run", arguments["workflow"]]
-        else:
-            return CallToolResult(
-                content=[TextContent(type="text", text="⚠️ Provide either `workflow` (YAML path) or `template` (built-in).")],
-                isError=True
-            )
-        if arguments.get("dry_run"):
-            cmd_args.append("--dry-run")
-        result = await execute_terradev_command(cmd_args)
-        output = result["stdout"] if result["success"] else result["stderr"]
-        output_text = "🔄 **Workflow Execution**\n\n"
-        if result["success"]:
-            output_text += output
-            if arguments.get("dry_run"):
-                output_text += "\n\n**requires_confirmation:** true\n"
-                output_text += "**suggest_action:** Review the plan above. Run again without `dry_run` to execute."
-            else:
-                output_text += "\n\n**suggest_action:** Monitor progress with `active_context` or `train_status`."
-        else:
-            output_text += f"⚠️ {output}\n\n"
-            output_text += "**Available templates:** finetune-llama, inference-deploy, benchmark-gpu, cost-optimize"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "active_context":
-        # Composite tool: gather state from multiple commands
-        context_parts = []
-
-        # 1. Running training jobs
-        jobs_result = await execute_terradev_command(["train-status", "-f", "json"])
-        if jobs_result["success"]:
-            context_parts.append(f"**Training Jobs:**\n{jobs_result['stdout']}")
-        else:
-            context_parts.append("**Training Jobs:** None running")
-
-        # 2. Active instances
-        status_result = await execute_terradev_command(["status", "-f", "json"])
-        if status_result["success"]:
-            context_parts.append(f"\n**Active Instances:**\n{status_result['stdout']}")
-        else:
-            context_parts.append("\n**Active Instances:** None")
-
-        # 3. Cost analytics (last 7 days)
-        analytics_result = await execute_terradev_command(["analytics", "--days", "7", "-f", "json"])
-        if analytics_result["success"]:
-            context_parts.append(f"\n**Spend (7 days):**\n{analytics_result['stdout']}")
-        else:
-            context_parts.append("\n**Spend:** No data")
-
-        output_text = "🏠 **Active Context — Terradev State**\n\n"
-        output_text += "\n".join(context_parts)
-        output_text += "\n\n**suggest_action:** "
-        if jobs_result["success"] and "running" in jobs_result["stdout"].lower():
-            output_text += "You have running jobs. Monitor with `train_monitor` or check `train_status`."
-        elif status_result["success"] and status_result["stdout"].strip() and status_result["stdout"].strip() != "[]":
-            output_text += "You have active instances. Consider `optimize` to find cheaper alternatives."
-        else:
-            output_text += "No active workloads. Start with `quote_gpu` to compare prices, then `provision_gpu` or `up`."
-        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-
-    # ── v4.0.0 Handlers: ML Services ────────────────────────────────────
-
-    elif tool_name == "ray_status":
-        cmd = ["ray", "status"]
-        if arguments.get("detailed", True):
-            cmd.append("--details")
-        try:
-            result = await asyncio.create_subprocess_exec(
-                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            output_text = "🔵 **Ray Cluster Status**\n\n"
-            if result.returncode == 0:
-                output_text += output
-            else:
-                output_text += f"⚠️ {output}\n\n💡 Start a cluster with `ray_start`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed. Run: `pip install ray[default]`")], isError=True)
-        except asyncio.TimeoutError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Ray status timed out.")], isError=True)
-
-    elif tool_name == "ray_start":
-        head = arguments.get("head", True)
-        port = arguments.get("port", 6379)
-        if head:
-            cmd = ["ray", "start", "--head", "--port", str(port), "--dashboard-host", "0.0.0.0"]
-            if arguments.get("num_gpus"):
-                cmd.extend(["--num-gpus", str(arguments["num_gpus"])])
-        else:
-            addr = arguments.get("head_address", f"localhost:{port}")
-            cmd = ["ray", "start", "--address", addr]
-        try:
-            result = await asyncio.create_subprocess_exec(
-                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=30)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            mode = "head" if head else "worker"
-            if result.returncode == 0:
-                output_text = f"✅ **Ray {mode} node started**\n\n{output}\n\n"
-                output_text += "**suggest_action:** Check cluster with `ray_status`. Submit jobs with `ray_submit_job`."
-            else:
-                output_text = f"❌ **Failed to start Ray {mode} node**\n\n{output}"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed. Run: `pip install ray[default]`")], isError=True)
-
-    elif tool_name == "ray_stop":
-        try:
-            result = await asyncio.create_subprocess_exec(
-                "ray", "stop", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
-            output = stdout.decode()
-            return CallToolResult(content=[TextContent(type="text", text=f"⏹️ **Ray Cluster Stopped**\n\n{output}")])
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed.")], isError=True)
-
-    elif tool_name == "ray_submit_job":
-        script = arguments["script"]
-        cmd = ["ray", "job", "submit", "--", "python", script]
-        if arguments.get("job_name"):
-            cmd = ["ray", "job", "submit", "--submission-id", arguments["job_name"], "--", "python", script]
-        try:
-            result = await asyncio.create_subprocess_exec(
-                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=60)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            if result.returncode == 0:
-                output_text = f"🚀 **Ray Job Submitted**\n\n**Script:** {script}\n\n{output}\n\n"
-                output_text += "**suggest_action:** Monitor with `ray_list_jobs` or check dashboard with `ray_status`."
-            else:
-                output_text = f"❌ **Job submission failed**\n\n{output}"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed.")], isError=True)
-
-    elif tool_name == "ray_list_jobs":
-        try:
-            result = await asyncio.create_subprocess_exec(
-                "ray", "job", "list", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            output_text = "📋 **Ray Jobs**\n\n" + (output or "No jobs found.")
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed.")], isError=True)
-
-    elif tool_name == "ray_wide_ep_deploy":
-        # Use EnhancedRayService to generate Wide-EP config
-        model_id = arguments["model_id"]
-        tp = arguments.get("tp_size", 1)
-        dp = arguments.get("dp_size", 8)
-        mem_util = arguments.get("gpu_memory_utilization", 0.85)
-        max_len = arguments.get("max_model_len", 32768)
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.ray_enhanced import EnhancedRayService, EnhancedRayConfig
-            svc = EnhancedRayService(EnhancedRayConfig(
-                model_id=model_id, tp_size=tp, dp_size=dp,
-                gpu_memory_utilization=mem_util, max_model_len=max_len
-            ))
-            config = svc.generate_wide_ep_deployment(model_id, tp, dp, mem_util, max_len)
-            output_text = f"🧬 **Wide-EP Deployment Config — {model_id}**\n\n"
-            output_text += f"**Pattern:** Wide Expert Parallelism\n"
-            output_text += f"**TP:** {config['engine_config']['tensor_parallel_size']}, **DP:** {config['engine_config']['data_parallel_size']}\n"
-            output_text += f"**Experts/rank:** {config['model_profile']['experts_per_rank']}\n"
-            output_text += f"**EPLB:** {config['engine_config']['enable_eplb']}, **DBO:** {config['engine_config']['enable_dbo']}\n\n"
-            output_text += f"**Engine Config:**\n```json\n{json.dumps(config['engine_config'], indent=2)}\n```\n\n"
-            output_text += f"**Env Vars:**\n```json\n{json.dumps(config['env_vars'], indent=2)}\n```\n"
-            if arguments.get("generate_script", True):
-                script = svc.generate_wide_ep_script(model_id, tp, dp)
-                output_text += f"\n**Executable Script:**\n```python\n{script}\n```\n"
-            output_text += "\n**suggest_action:** Save the script and run it on a Ray cluster with `ray_submit_job`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found in path. Ensure terradev_cli is installed.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Wide-EP generation failed: {e}")], isError=True)
-
-    elif tool_name == "ray_disagg_pd_deploy":
-        model_id = arguments["model_id"]
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.ray_enhanced import EnhancedRayService, EnhancedRayConfig
-            svc = EnhancedRayService(EnhancedRayConfig(
-                model_id=model_id,
-                prefill_tp=arguments.get("prefill_tp", 1), prefill_dp=arguments.get("prefill_dp", 4),
-                decode_tp=arguments.get("decode_tp", 1), decode_dp=arguments.get("decode_dp", 4),
-                kv_connector=arguments.get("kv_connector", "NixlConnector"),
-            ))
-            config = svc.generate_disaggregated_pd_deployment(model_id)
-            pc = config["prefill_config"]
-            dc = config["decode_config"]
-            output_text = f"⚡ **Disaggregated P/D Deployment — {model_id}**\n\n"
-            output_text += f"**Prefill:** TP={pc['tensor_parallel_size']}, DP={pc['data_parallel_size']} (compute-bound)\n"
-            output_text += f"**Decode:** TP={dc['tensor_parallel_size']}, DP={dc['data_parallel_size']} (memory-bound)\n"
-            output_text += f"**KV Connector:** {config['kv_connector']['type']}\n\n"
-            output_text += f"**Config:**\n```json\n{json.dumps(config, indent=2, default=str)}\n```\n"
-            if arguments.get("generate_script", True):
-                script = svc.generate_disaggregated_pd_script(model_id)
-                output_text += f"\n**Executable Script:**\n```python\n{script}\n```\n"
-            output_text += "\n**suggest_action:** Deploy on a Ray cluster: save the script, then `ray_submit_job`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Disagg P/D generation failed: {e}")], isError=True)
-
-    elif tool_name == "ray_parallelism_strategy":
-        model_id = arguments["model_id"]
-        gpu_count = arguments.get("gpu_count", 8)
-        gpu_mem = arguments.get("gpu_memory_gb", 80.0)
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.ray_enhanced import EnhancedRayService, EnhancedRayConfig
-            svc = EnhancedRayService(EnhancedRayConfig(model_id=model_id, gpu_count=gpu_count))
-            strategy = svc.compute_parallelism_strategy(gpu_count, gpu_mem)
-            output_text = f"🧠 **Parallelism Strategy — {model_id}**\n\n"
-            output_text += f"**Model:** {strategy['total_params_b']}B params ({strategy['active_params_b']}B active), {strategy['num_experts']} experts\n"
-            output_text += f"**Weight:** {strategy['total_weight_gb']}GB total, {strategy['active_memory_gb']}GB active\n"
-            output_text += f"**GPUs:** {strategy['gpu_count']}× {gpu_mem}GB\n\n"
-            output_text += f"**Recommended:** TP={strategy['recommended_tp']}, DP={strategy['recommended_dp']}\n"
-            output_text += f"**Expert Parallel:** {strategy['expert_parallel']} ({strategy['experts_per_rank']} experts/rank)\n"
-            output_text += f"**EPLB:** {strategy['eplb_enabled']}\n\n"
-            output_text += f"**Rationale:** {strategy['rationale']}\n\n"
-            output_text += "**suggest_action:** Apply with `ray_wide_ep_deploy` or `moe_deploy`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Strategy computation failed: {e}")], isError=True)
-
-    # ── vLLM Lifecycle Handlers ──────────────────────────────────────────
-
-    elif tool_name == "vllm_start":
-        ip = arguments["instance_ip"]
-        model = arguments["model"]
-        port = arguments.get("port", 8000)
-        tp = arguments.get("tp_size", 1)
-        mem = arguments.get("gpu_memory_utilization", 0.9)
-        user = arguments.get("ssh_user", "root")
-        key = arguments.get("ssh_key")
-        api_key = arguments.get("api_key")
-        cmd_parts = ["vllm", "serve", model, "--host", "0.0.0.0", "--port", str(port),
-                      "--gpu-memory-utilization", str(mem), "--tensor-parallel-size", str(tp),
-                      "--enable-sleep-mode", "--kv-connector", "offloading"]
-        if api_key:
-            cmd_parts.extend(["--api-key", api_key])
-        exec_line = " ".join(cmd_parts)
-        service = f"""[Unit]\nDescription=vLLM {model}\nAfter=network.target\n[Service]\nType=simple\nExecStart={exec_line}\nRestart=always\nRestartSec=10\nEnvironment=VLLM_SERVER_DEV_MODE=1\n[Install]\nWantedBy=multi-user.target"""
-        setup = f"echo '{service}' > /etc/systemd/system/vllm.service && systemctl daemon-reload && systemctl enable vllm && systemctl start vllm && sleep 5 && systemctl status vllm"
-        ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
-        full_cmd = f"{ssh_base} '{setup}'"
-        result = await execute_shell_command(full_cmd)
-        if result["success"]:
-            output_text = f"✅ **vLLM Server Started**\n\n**Model:** {model}\n**Endpoint:** http://{ip}:{port}/v1\n**TP:** {tp}\n**Sleep Mode:** enabled\n**KV Offloading:** enabled\n\n{result['stdout']}\n\n"
-            output_text += f"**suggest_action:** Test with `vllm_inference`. Manage power with `vllm_sleep`/`vllm_wake`."
-        else:
-            output_text = f"❌ **Failed to start vLLM**\n\n{result['stderr']}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "vllm_stop":
-        ip = arguments["instance_ip"]
-        user = arguments.get("ssh_user", "root")
-        key = arguments.get("ssh_key")
-        ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
-        full_cmd = f"{ssh_base} 'systemctl stop vllm && systemctl disable vllm && rm -f /etc/systemd/system/vllm.service && systemctl daemon-reload'"
-        result = await execute_shell_command(full_cmd)
-        output_text = f"⏹️ **vLLM Server Stopped** on {ip}\n\n{result['stdout']}" if result["success"] else f"❌ {result['stderr']}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "vllm_inference":
-        endpoint = arguments["endpoint"].rstrip("/")
-        model = arguments["model"]
-        max_tokens = arguments.get("max_tokens", 100)
-        api_key = arguments.get("api_key")
-        headers = {"Content-Type": "application/json"}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-        if arguments.get("messages"):
-            url = f"{endpoint}/v1/chat/completions"
-            payload = {"model": model, "messages": arguments["messages"], "max_tokens": max_tokens, "stream": False}
-        elif arguments.get("prompt"):
-            url = f"{endpoint}/v1/completions"
-            payload = {"model": model, "prompt": arguments["prompt"], "max_tokens": max_tokens, "stream": False}
-        else:
-            return CallToolResult(content=[TextContent(type="text", text="⚠️ Provide either `prompt` or `messages`.")], isError=True)
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(url, json=payload, headers=headers, timeout=aiohttp.ClientTimeout(total=60)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        if "choices" in data and data["choices"]:
-                            if "message" in data["choices"][0]:
-                                text = data["choices"][0]["message"]["content"]
-                            else:
-                                text = data["choices"][0].get("text", "")
-                            output_text = f"⚡ **vLLM Inference — {model}**\n\n{text}\n\n"
-                            if data.get("usage"):
-                                u = data["usage"]
-                                output_text += f"**Tokens:** {u.get('prompt_tokens', '?')} in → {u.get('completion_tokens', '?')} out"
-                        else:
-                            output_text = f"⚡ **Response:**\n```json\n{json.dumps(data, indent=2)}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ vLLM returned {resp.status}: {body}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Inference failed: {e}")], isError=True)
-
-    elif tool_name == "vllm_info":
-        endpoint = arguments["endpoint"].rstrip("/")
-        api_key = arguments.get("api_key")
-        headers = {}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(f"{endpoint}/v1/models", headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        models = data.get("data", [])
-                        output_text = f"ℹ️ **vLLM Server Info — {endpoint}**\n\n"
-                        output_text += f"**Models loaded:** {len(models)}\n"
-                        for m in models:
-                            parent = m.get("parent")
-                            tag = " (LoRA)" if parent else " (base)"
-                            output_text += f"  - **{m.get('id', 'unknown')}**{tag}\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Server returned {resp.status}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "vllm_sleep":
-        endpoint = arguments["endpoint"].rstrip("/")
-        level = arguments.get("level", 1)
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(f"{endpoint}/sleep?level={level}", timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        return CallToolResult(content=[TextContent(type="text", text=f"😴 **vLLM Server Sleeping** (level {level})\n\nGPU memory freed. Wake with `vllm_wake`.")])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Sleep failed: {resp.status} {body}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "vllm_wake":
-        endpoint = arguments["endpoint"].rstrip("/")
-        level = arguments.get("sleep_level", 1)
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(f"{endpoint}/wake_up", timeout=aiohttp.ClientTimeout(total=60)) as resp:
-                    if resp.status != 200:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Wake failed: {resp.status} {body}")], isError=True)
-                if level == 2:
-                    async with session.post(f"{endpoint}/collective_rpc", json={"method": "reload_weights"}, timeout=aiohttp.ClientTimeout(total=120)) as resp:
-                        if resp.status != 200:
-                            return CallToolResult(content=[TextContent(type="text", text="❌ reload_weights failed")], isError=True)
-                    async with session.post(f"{endpoint}/reset_prefix_cache", timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                        pass
-                return CallToolResult(content=[TextContent(type="text", text=f"☀️ **vLLM Server Awake** (from level {level})\n\nReady for inference.")])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── SGLang Handlers ──────────────────────────────────────────────────
-
-    elif tool_name == "sglang_start":
-        ip = arguments["instance_ip"]
-        model = arguments["model"]
-        port = arguments.get("port", 8000)
-        tp = arguments.get("tp_size", 1)
-        dp = arguments.get("dp_size", 8)
-        ep = arguments.get("enable_expert_parallel", False)
-        user = arguments.get("ssh_user", "root")
-        key = arguments.get("ssh_key")
-        cmd_parts = ["python3", "-m", "sglang.launch_server", "--model-path", model,
-                      "--host", "0.0.0.0", "--port", str(port),
-                      "--tp-size", str(tp), "--dp-size", str(dp), "--trust-remote-code"]
-        if ep:
-            cmd_parts.append("--enable-expert-parallel")
-        exec_line = " ".join(cmd_parts)
-        service = f"""[Unit]\nDescription=SGLang {model}\nAfter=network.target\n[Service]\nType=simple\nExecStart={exec_line}\nRestart=always\nRestartSec=10\nEnvironment=VLLM_USE_DEEP_GEMM=1\nEnvironment=VLLM_ALL2ALL_BACKEND=deepep_low_latency\n[Install]\nWantedBy=multi-user.target"""
-        setup = f"echo '{service}' > /etc/systemd/system/sglang.service && systemctl daemon-reload && systemctl enable sglang && systemctl start sglang && sleep 5 && systemctl status sglang"
-        ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
-        result = await execute_shell_command(f"{ssh_base} '{setup}'")
-        if result["success"]:
-            output_text = f"✅ **SGLang Server Started**\n\n**Model:** {model}\n**Endpoint:** http://{ip}:{port}/v1\n**TP:** {tp}, **DP:** {dp}\n**Expert Parallel:** {ep}\n\n{result['stdout']}\n\n"
-            output_text += "**suggest_action:** Test with `sglang_inference`. Check metrics with `sglang_metrics`."
-        else:
-            output_text = f"❌ **Failed to start SGLang**\n\n{result['stderr']}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "sglang_stop":
-        ip = arguments["instance_ip"]
-        user = arguments.get("ssh_user", "root")
-        key = arguments.get("ssh_key")
-        ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
-        result = await execute_shell_command(f"{ssh_base} 'systemctl stop sglang && systemctl disable sglang && rm -f /etc/systemd/system/sglang.service && systemctl daemon-reload'")
-        output_text = f"⏹️ **SGLang Server Stopped** on {ip}" if result["success"] else f"❌ {result['stderr']}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "sglang_inference":
-        endpoint = arguments["endpoint"].rstrip("/")
-        model = arguments["model"]
-        max_tokens = arguments.get("max_tokens", 100)
-        api_key = arguments.get("api_key")
-        headers = {"Content-Type": "application/json"}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-        if arguments.get("messages"):
-            url = f"{endpoint}/v1/chat/completions"
-            payload = {"model": model, "messages": arguments["messages"], "max_tokens": max_tokens, "stream": False}
-        elif arguments.get("prompt"):
-            url = f"{endpoint}/v1/completions"
-            payload = {"model": model, "prompt": arguments["prompt"], "max_tokens": max_tokens, "stream": False}
-        else:
-            return CallToolResult(content=[TextContent(type="text", text="⚠️ Provide either `prompt` or `messages`.")], isError=True)
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(url, json=payload, headers=headers, timeout=aiohttp.ClientTimeout(total=60)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        if "choices" in data and data["choices"]:
-                            if "message" in data["choices"][0]:
-                                text = data["choices"][0]["message"]["content"]
-                            else:
-                                text = data["choices"][0].get("text", "")
-                            output_text = f"⚡ **SGLang Inference — {model}**\n\n{text}\n\n"
-                            if data.get("usage"):
-                                u = data["usage"]
-                                output_text += f"**Tokens:** {u.get('prompt_tokens', '?')} in → {u.get('completion_tokens', '?')} out"
-                        else:
-                            output_text = f"⚡ **Response:**\n```json\n{json.dumps(data, indent=2)}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ SGLang returned {resp.status}: {body}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Inference failed: {e}")], isError=True)
-
-    elif tool_name == "sglang_metrics":
-        endpoint = arguments["endpoint"].rstrip("/")
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(f"{endpoint}/metrics", timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                    if resp.status == 200:
-                        raw = await resp.text()
-                        output_text = f"📊 **SGLang Metrics — {endpoint}**\n\n```\n{raw[:3000]}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Metrics endpoint returned {resp.status}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── Ollama Handlers ──────────────────────────────────────────────────
-
-    elif tool_name == "ollama_list":
-        endpoint = arguments.get("endpoint", "http://localhost:11434")
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(f"{endpoint}/api/tags", timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        models = data.get("models", [])
-                        output_text = f"🦙 **Ollama Models — {endpoint}**\n\n"
-                        if models:
-                            for m in models:
-                                size_gb = m.get("size", 0) / (1024**3)
-                                output_text += f"  - **{m['name']}** ({size_gb:.1f}GB)\n"
-                        else:
-                            output_text += "No models found. Pull one with `ollama_pull`."
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Ollama returned {resp.status}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Cannot connect to Ollama: {e}")], isError=True)
-
-    elif tool_name == "ollama_pull":
-        model = arguments["model"]
-        ip = arguments["instance_ip"]
-        user = arguments.get("ssh_user", "root")
-        key = arguments.get("ssh_key")
-        ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
-        result = await execute_shell_command(f"{ssh_base} 'ollama pull {model}'", timeout=600)
-        if result["success"]:
-            output_text = f"📥 **Model Pulled: {model}** on {ip}\n\n{result['stdout']}\n\n"
-            output_text += f"**suggest_action:** Generate with `ollama_generate` or chat with `ollama_chat`."
-        else:
-            output_text = f"❌ **Pull failed**\n\n{result['stderr']}"
-        return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
-
-    elif tool_name == "ollama_generate":
-        endpoint = arguments.get("endpoint", "http://localhost:11434")
-        model = arguments["model"]
-        prompt = arguments["prompt"]
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(f"{endpoint}/api/generate", json={"model": model, "prompt": prompt, "stream": False}, timeout=aiohttp.ClientTimeout(total=60)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        output_text = f"🦙 **Ollama Generate — {model}**\n\n{data.get('response', '')}"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "ollama_chat":
-        endpoint = arguments.get("endpoint", "http://localhost:11434")
-        model = arguments["model"]
-        messages = arguments["messages"]
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(f"{endpoint}/api/chat", json={"model": model, "messages": messages, "stream": False}, timeout=aiohttp.ClientTimeout(total=60)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        reply = data.get("message", {}).get("content", "")
-                        output_text = f"🦙 **Ollama Chat — {model}**\n\n{reply}"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "ollama_model_info":
-        endpoint = arguments.get("endpoint", "http://localhost:11434")
-        model = arguments["model"]
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(f"{endpoint}/api/show", json={"name": model}, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        output_text = f"ℹ️ **Ollama Model Info — {model}**\n\n```json\n{json.dumps(data, indent=2)[:3000]}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Model not found: {resp.status}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── W&B Handlers ─────────────────────────────────────────────────────
-
-    elif tool_name == "wandb_list_projects":
-        api_key = arguments["api_key"]
-        entity = arguments.get("entity", "me")
-        try:
-            async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {api_key}"}) as session:
-                async with session.get(f"https://api.wandb.ai/v1/entities/{entity}/projects", timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        projects = data.get("projects", data) if isinstance(data, dict) else data
-                        output_text = f"📊 **W&B Projects — {entity}**\n\n"
-                        if isinstance(projects, list):
-                            for p in projects[:50]:
-                                name = p.get("name", p) if isinstance(p, dict) else str(p)
-                                output_text += f"  - **{name}**\n"
-                        else:
-                            output_text += f"```json\n{json.dumps(data, indent=2)[:2000]}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ W&B API returned {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_list_runs":
-        api_key = arguments["api_key"]
-        entity = arguments.get("entity", "me")
-        project = arguments["project"]
-        limit = arguments.get("limit", 50)
-        try:
-            async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {api_key}"}) as session:
-                async with session.get(f"https://api.wandb.ai/v1/entities/{entity}/projects/{project}/runs", params={"limit": limit}, timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        runs = data.get("runs", data) if isinstance(data, dict) else data
-                        output_text = f"📋 **W&B Runs — {project}**\n\n"
-                        if isinstance(runs, list):
-                            for r in runs[:limit]:
-                                name = r.get("name", r.get("id", "?")) if isinstance(r, dict) else str(r)
-                                state = r.get("state", "?") if isinstance(r, dict) else ""
-                                output_text += f"  - **{name}** ({state})\n"
-                        else:
-                            output_text += f"```json\n{json.dumps(data, indent=2)[:2000]}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_run_details":
-        api_key = arguments["api_key"]
-        run_id = arguments["run_id"]
-        try:
-            async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {api_key}"}) as session:
-                async with session.get(f"https://api.wandb.ai/v1/runs/{run_id}", timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        output_text = f"🔍 **W&B Run Details — {run_id}**\n\n```json\n{json.dumps(data, indent=2)[:3000]}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── LangSmith Handlers ───────────────────────────────────────────────
-
-    elif tool_name == "langsmith_list_projects":
-        api_key = arguments["api_key"]
-        try:
-            async with aiohttp.ClientSession(headers={"x-api-key": api_key}) as session:
-                async with session.get("https://api.smith.langchain.com/api/v1/projects", timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        output_text = "🔗 **LangSmith Projects**\n\n"
-                        for p in (data if isinstance(data, list) else data.get("projects", []))[:50]:
-                            name = p.get("name", "?") if isinstance(p, dict) else str(p)
-                            output_text += f"  - **{name}**\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langsmith_list_runs":
-        api_key = arguments["api_key"]
-        project = arguments.get("project", "default")
-        limit = arguments.get("limit", 50)
-        try:
-            async with aiohttp.ClientSession(headers={"x-api-key": api_key}) as session:
-                async with session.get(f"https://api.smith.langchain.com/api/v1/runs", params={"project_name": project, "limit": limit}, timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        runs = data if isinstance(data, list) else data.get("runs", [])
-                        output_text = f"📋 **LangSmith Runs — {project}**\n\n"
-                        for r in runs[:limit]:
-                            name = r.get("name", r.get("id", "?")) if isinstance(r, dict) else str(r)
-                            output_text += f"  - **{name}**\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langsmith_gpu_correlate":
-        api_key = arguments["api_key"]
-        project = arguments.get("project", "default")
-        days = arguments.get("days", 7)
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langsmith_service import LangSmithService, LangSmithConfig
-            svc = LangSmithService(LangSmithConfig(api_key=api_key))
-            correlation = await svc.correlate_runs_with_gpu_metrics(project_name=project, days=days)
-            output_text = f"🔗💰 **GPU-Correlated LangSmith Runs — {project}**\n\n"
-            output_text += f"```json\n{json.dumps(correlation, indent=2, default=str)[:3000]}\n```\n\n"
-            output_text += "**suggest_action:** Use this data to identify cost-efficient GPU/provider combos for your LLM workloads."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ Correlation failed: {e}")], isError=True)
-
-    # ── MLflow Handlers ──────────────────────────────────────────────────
-
-    elif tool_name == "mlflow_list_experiments":
-        uri = arguments["tracking_uri"]
-        username = arguments.get("username")
-        password = arguments.get("password")
-        headers = {}
-        if username and password:
-            import base64 as b64
-            headers["Authorization"] = "Basic " + b64.b64encode(f"{username}:{password}".encode()).decode()
-        try:
-            async with aiohttp.ClientSession(headers=headers) as session:
-                async with session.get(f"{uri}/api/2.0/mlflow/experiments/search", timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        exps = data.get("experiments", [])
-                        output_text = f"🧪 **MLflow Experiments — {uri}**\n\n"
-                        for e in exps:
-                            output_text += f"  - **{e.get('name', '?')}** (ID: {e.get('experiment_id', '?')})\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ MLflow {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "mlflow_log_run":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.mlflow_service import MLflowService, MLflowConfig
-            config = MLflowConfig(
-                tracking_uri=arguments["tracking_uri"],
-                username=arguments.get("username"),
-                password=arguments.get("password"),
-            )
-            svc = MLflowService(config)
-            result = await svc.log_terradev_run(
-                experiment_name=arguments["experiment_name"],
-                run_name=arguments["run_name"],
-                gpu_type=arguments.get("gpu_type", "unknown"),
-                provider=arguments.get("provider", "unknown"),
-                cost_per_hour=arguments.get("cost_per_hour", 0.0),
-                duration_seconds=arguments.get("duration_seconds", 0.0),
-                extra_metrics=arguments.get("metrics", {}),
-            )
-            output_text = f"✅ **MLflow Run Logged**\n\n"
-            output_text += f"**Experiment:** {arguments['experiment_name']}\n"
-            output_text += f"**Run:** {arguments['run_name']}\n"
-            output_text += f"**GPU:** {arguments.get('gpu_type', 'N/A')} ({arguments.get('provider', 'N/A')})\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```\n\n"
-            output_text += "**suggest_action:** Register the model with `mlflow_register_model`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "mlflow_register_model":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.mlflow_service import MLflowService, MLflowConfig
-            config = MLflowConfig(
-                tracking_uri=arguments["tracking_uri"],
-                username=arguments.get("username"),
-                password=arguments.get("password"),
-            )
-            svc = MLflowService(config)
-            result = await svc.register_terradev_model(
-                model_name=arguments["model_name"],
-                run_id=arguments["run_id"],
-                model_uri=arguments.get("model_uri", f"runs:/{arguments['run_id']}/model"),
-                tags=arguments.get("tags", {}),
-            )
-            output_text = f"✅ **Model Registered: {arguments['model_name']}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```\n\n"
-            output_text += "**suggest_action:** Deploy with `kserve_generate_yaml` or `infer_deploy`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── DVC Handlers ─────────────────────────────────────────────────────
-
-    elif tool_name == "dvc_status":
-        repo = arguments["repo_path"]
-        try:
-            result = await asyncio.create_subprocess_exec(
-                "dvc", "status", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=repo
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=30)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            output_text = f"📦 **DVC Status — {repo}**\n\n{output or 'No changes.'}"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ DVC not installed. Run: `pip install dvc`")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "dvc_diff":
-        repo = arguments["repo_path"]
-        cmd = ["dvc", "diff"]
-        if arguments.get("rev_a"):
-            cmd.append(arguments["rev_a"])
-        if arguments.get("rev_b"):
-            cmd.append(arguments["rev_b"])
-        try:
-            result = await asyncio.create_subprocess_exec(
-                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=repo
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=30)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            output_text = f"📦 **DVC Diff**\n\n{output or 'No differences.'}"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "dvc_stage_checkpoint":
-        repo = arguments["repo_path"]
-        ckpt = arguments["checkpoint_path"]
-        msg = arguments.get("message", "Stage checkpoint via Terradev")
-        remote = arguments.get("remote")
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.dvc_service import DVCService, DVCConfig
-            svc = DVCService(DVCConfig(repo_path=repo))
-            result = await svc.stage_from_checkpoint(checkpoint_path=ckpt, commit_message=msg, remote=remote)
-            output_text = f"✅ **Checkpoint Staged**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```\n\n"
-            output_text += "**suggest_action:** View changes with `dvc_diff` or push to remote with `dvc_push`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "dvc_push":
-        repo = arguments["repo_path"]
-        cmd = ["dvc", "push"]
-        if arguments.get("remote"):
-            cmd.extend(["-r", arguments["remote"]])
-        try:
-            result = await asyncio.create_subprocess_exec(
-                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=repo
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=300)
-            output = stdout.decode() if result.returncode == 0 else stderr.decode()
-            output_text = f"📤 **DVC Push**\n\n{output}"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── KServe Handlers ──────────────────────────────────────────────────
-
-    elif tool_name == "kserve_generate_yaml":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.kserve_service import KServeService, KServeConfig
-            svc = KServeService(KServeConfig(namespace=arguments.get("namespace", "default")))
-            yaml_str = await svc.generate_inferenceservice_yaml(
-                model_name=arguments["model_name"],
-                model_uri=arguments["model_uri"],
-                gpu_type=arguments["gpu_type"],
-                gpu_count=arguments.get("gpu_count", 1),
-                namespace=arguments.get("namespace", "default"),
-                runtime=arguments.get("runtime", "vllm"),
-                min_replicas=arguments.get("min_replicas", 1),
-                max_replicas=arguments.get("max_replicas", 3),
-            )
-            output_text = f"☸️ **KServe InferenceService YAML — {arguments['model_name']}**\n\n"
-            output_text += f"```yaml\n{yaml_str}\n```\n\n"
-            output_text += "**suggest_action:** Apply with `kubectl apply -f <file>.yaml` or deploy to cluster with `k8s_create`."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "kserve_list":
-        ns = arguments.get("namespace", "default")
-        try:
-            result = await asyncio.create_subprocess_exec(
-                "kubectl", "get", "inferenceservices", "-n", ns, "-o", "json",
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
-            if result.returncode == 0:
-                data = json.loads(stdout.decode())
-                items = data.get("items", [])
-                output_text = f"☸️ **KServe InferenceServices — {ns}**\n\n"
-                if items:
-                    for item in items:
-                        name = item.get("metadata", {}).get("name", "?")
-                        ready = "✅" if any(c.get("status") == "True" for c in item.get("status", {}).get("conditions", [])) else "⏳"
-                        url = item.get("status", {}).get("url", "N/A")
-                        output_text += f"  - {ready} **{name}** → {url}\n"
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 **Tip:** Disaggregated routing requires endpoints tagged with phase:\n"
+                    output_text += "   PREFILL endpoints: high-FLOPS GPUs (H100 SXM)\n"
+                    output_text += "   DECODE endpoints: high-bandwidth GPUs (H200, MI300X)\n"
+                    output_text += "   Register with: `terradev inference deploy --phase prefill --gpu H100`"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "infer_status":
+                cmd_args = ["inference", "status"]
+                if arguments.get("check"):
+                    cmd_args.append("--check")
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = "📊 **Inference Endpoint Status**\n\n"
+                if result["success"]:
+                    output_text += output
                 else:
-                    output_text += "No InferenceServices found."
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 No inference endpoints registered. Deploy one with:\n"
+                    output_text += "   `terradev inference deploy --provider runpod --model <model> --gpu H100`"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "infer_failover":
+                cmd_args = ["inference", "failover"]
+                if arguments.get("dry_run"):
+                    cmd_args.append("--dry-run")
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = "🔄 **Inference Auto-Failover**\n\n"
+                if result["success"]:
+                    output_text += output
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 Register backup endpoints with:\n"
+                    output_text += "   `terradev inference deploy --provider <backup> --model <model> --backup`"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "gpu_topology":
+                cmd_args = ["inference", "topology"]
+                gpu_arch = arguments.get("gpu_arch", "auto")
+                if gpu_arch and gpu_arch != "auto":
+                    cmd_args.extend(["--arch", gpu_arch])
+                if arguments.get("generate_env", True):
+                    cmd_args.append("--env")
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = "🔬 **GPU NUMA Topology Report**\n\n"
+                if result["success"]:
+                    output_text += output
+                    if arguments.get("generate_env", True):
+                        output_text += "\n\n**XCD-Aware Environment Variables Generated**\n"
+                        output_text += "Apply these to your vLLM/SGLang process for optimal attention kernel performance.\n"
+                else:
+                    # Provide useful topology info even without live GPUs
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "📋 **Reference: Intra-GPU NUMA Topology**\n\n"
+                    output_text += "| GPU | XCDs | HBM | Architecture |\n"
+                    output_text += "|-----|------|-----|-------------|\n"
+                    output_text += "| MI300X | 8 XCDs | 192GB HBM3 | CDNA3 chiplet |\n"
+                    output_text += "| MI300A | 6 XCDs | 128GB HBM3 | CDNA3 APU |\n"
+                    output_text += "| H200 | 1 (unified) | 141GB HBM3e | Hopper |\n"
+                    output_text += "| H100 SXM | 1 (unified) | 80GB HBM3 | Hopper |\n"
+                    output_text += "| A100 | 1 (unified) | 80GB HBM2e | Ampere |\n\n"
+                    output_text += "💡 **XCD-aware env vars for MI300X:**\n"
+                    output_text += "```\n"
+                    output_text += "AITER_XCD_AWARE_ATTENTION=1\n"
+                    output_text += "CK_BLOCK_MAPPING_POLICY=xcd_aware\n"
+                    output_text += "NCCL_INTRA_GPU_NUMA=1\n"
+                    output_text += "```"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "price_intel":
+                gpu_type = arguments["gpu_type"]
+                days = arguments.get("days", 7)
+                cmd_args = ["analytics", "--price-intel", "--gpu", gpu_type, "--days", str(days)]
+                if "provider" in arguments:
+                    cmd_args.extend(["--provider", arguments["provider"]])
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = f"📈 **GPU Price Intelligence — {gpu_type}**\n\n"
+                if result["success"]:
+                    output_text += f"**Period:** {days} days\n"
+                    output_text += "**Metrics:** delta (δ), gamma (γ), realized volatility (σ)\n\n"
+                    output_text += output
+                else:
+                    # Still useful — run a fresh quote to seed the price tick db
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 **Tip:** Price intelligence requires historical data. Seed it with:\n"
+                    output_text += f"   `terradev quote -g {gpu_type}` (run periodically to build history)\n\n"
+                    output_text += "**Metrics available after seeding:**\n"
+                    output_text += "- **Delta (δ):** Rate of price change ($/hr/day)\n"
+                    output_text += "- **Gamma (γ):** Acceleration of price change\n"
+                    output_text += "- **Realized Volatility (σ):** Annualized price volatility\n"
+                    output_text += "- **Cheapest Window:** Best time to provision\n"
+                    output_text += "- **Arbitrage Spread:** Max price difference across providers"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "moe_deploy":
+                model_id = arguments["model_id"]
+                gpu_type = arguments["gpu_type"]
+                tp_size = arguments.get("tp_size", 8)
+                backend = arguments.get("backend", "vllm")
+                quantization = arguments.get("quantization", "fp8")
+                dry_run = arguments.get("dry_run", False)
+        
+                cmd_args = ["provision", "--task", "clusters/moe-template/task.yaml",
+                             "--set", f"model_id={model_id}",
+                             "--set", f"tp_size={tp_size}",
+                             "--set", f"gpu_type={gpu_type}",
+                             "--set", f"backend={backend}",
+                             "--set", f"quantization={quantization}"]
+                if dry_run:
+                    cmd_args.append("--dry-run")
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = f"🧬 **MoE Cluster Deployment**\n\n"
+                output_text += f"**Model:** {model_id}\n"
+                output_text += f"**GPU:** {gpu_type} × {tp_size} (TP={tp_size})\n"
+                output_text += f"**Backend:** {backend}\n"
+                output_text += f"**Quantization:** {quantization}\n"
+                output_text += f"**Dry Run:** {dry_run}\n\n"
+                output_text += "💰 **Auto-Applied Cost Optimizations:**\n"
+                output_text += "• KV Cache Offloading → CPU DRAM (up to 9x throughput)\n"
+                output_text += "• MTP Speculative Decoding (up to 2.8x generation speed)\n"
+                output_text += "• Sleep Mode (18-200x faster than cold restart on idle)\n"
+                output_text += "• Expert Load Balancing + DeepEP/DeepGEMM kernels\n\n"
+        
+                if result["success"]:
+                    output_text += output
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 **Manual deployment:**\n"
+                    output_text += f"```bash\n"
+                    output_text += f"terradev provision --task clusters/moe-template/task.yaml \\\n"
+                    output_text += f"  --set model_id={model_id} --set tp_size={tp_size}\n"
+                    output_text += f"```\n\n"
+                    output_text += "**Or via Kubernetes:**\n"
+                    output_text += f"```bash\n"
+                    output_text += f"kubectl apply -f clusters/moe-template/k8s/\n"
+                    output_text += f"```"
+        
+                output_text += "\n\n🔗 **Next:** Use `lora_add` to hot-load fine-tuned adapters onto this endpoint."
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            # ── v3.5.0 Handlers: Multi-LoRA ───────────────────────────────────
+
+            elif tool_name == "lora_list":
+                endpoint = arguments["endpoint"]
+                api_key = arguments.get("api_key", "")
+                cmd_args = ["lora", "list", "-e", endpoint]
+                if api_key:
+                    cmd_args.extend(["--api-key", api_key])
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = f"🔍 **LoRA Adapters on {endpoint}**\n\n"
+                output_text += output if output.strip() else "No adapters loaded.\n"
+                output_text += "\n💡 Use `lora_add` to hot-load a fine-tuned adapter."
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "lora_add":
+                endpoint = arguments["endpoint"]
+                name = arguments["name"]
+                path = arguments["path"]
+                api_key = arguments.get("api_key", "")
+                cmd_args = ["lora", "add", "-e", endpoint, "-n", name, "-p", path]
+                if api_key:
+                    cmd_args.extend(["--api-key", api_key])
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                if result["success"]:
+                    output_text = f"✅ **Adapter '{name}' loaded on {endpoint}**\n\n"
+                    output_text += f"Use in API requests: `\"model\": \"{name}\"`\n\n"
+                    output_text += f"```bash\n"
+                    output_text += f"curl {endpoint}/v1/chat/completions \\\n"
+                    output_text += f"  -d '{{\"model\": \"{name}\", \"messages\": [...]}}' \n"
+                    output_text += f"```"
+                else:
+                    output_text = f"❌ **Failed to load adapter '{name}'**\n\n{output}"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            elif tool_name == "lora_remove":
+                endpoint = arguments["endpoint"]
+                name = arguments["name"]
+                api_key = arguments.get("api_key", "")
+                cmd_args = ["lora", "remove", "-e", endpoint, "-n", name]
+                if api_key:
+                    cmd_args.extend(["--api-key", api_key])
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                if result["success"]:
+                    output_text = f"✅ **Adapter '{name}' unloaded from {endpoint}**\n"
+                    output_text += "GPU memory freed for other adapters."
+                else:
+                    output_text = f"❌ **Failed to unload adapter '{name}'**\n\n{output}"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            # ── v3.4.0 Handlers ──────────────────────────────────────────────────
+
+            elif tool_name == "train":
+                cmd_args = ["train", "--script", arguments["script"]]
+                if "framework" in arguments:
+                    cmd_args.extend(["--framework", arguments["framework"]])
+                if "from_provision" in arguments:
+                    cmd_args.extend(["--from-provision", arguments["from_provision"]])
+                elif "nodes" in arguments:
+                    for node in arguments["nodes"]:
+                        cmd_args.extend(["--node", node])
+                if "gpus_per_node" in arguments:
+                    cmd_args.extend(["--gpus-per-node", str(arguments["gpus_per_node"])])
+                if "script_args" in arguments:
+                    cmd_args.extend(["--", arguments["script_args"]])
+
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🚀 **Training Launch**\n\n"
+                if result["success"]:
+                    output_text += f"**Script:** {arguments['script']}\n"
+                    output_text += f"**Framework:** {arguments.get('framework', 'torchrun')}\n\n"
+                    output_text += output
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 **Tip:** Provision GPU nodes first:\n"
+                    output_text += "   `terradev provision -g H100 -n 4`\n"
+                    output_text += "   Then: `terradev train --script train.py --from-provision latest`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "train_status":
+                cmd_args = ["train-status"]
+                if "job_id" in arguments and arguments["job_id"]:
+                    cmd_args.extend(["--job", arguments["job_id"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "📋 **Training Jobs**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "train_monitor":
+                cmd_args = ["monitor", "--job", arguments["job_id"]]
+                if "cost_rate" in arguments:
+                    cmd_args.extend(["--cost-rate", str(arguments["cost_rate"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "📊 **GPU Monitor**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "checkpoint_list":
+                cmd_args = ["checkpoint", "list", "--job", arguments["job_id"]]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "💾 **Checkpoints**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "checkpoint_save":
+                cmd_args = ["checkpoint", "save", "--job", arguments["job_id"]]
+                if "step" in arguments:
+                    cmd_args.extend(["--step", str(arguments["step"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "💾 **Checkpoint Save**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "preflight":
+                cmd_args = ["preflight"]
+                if "from_provision" in arguments:
+                    cmd_args.extend(["--from-provision", arguments["from_provision"]])
+                elif "nodes" in arguments:
+                    for node in arguments["nodes"]:
+                        cmd_args.extend(["--node", node])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "✅ **Preflight Validation**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "price_discovery":
+                cmd_args = ["price-discovery", "--gpu-type", arguments["gpu_type"]]
+                if "region" in arguments:
+                    cmd_args.extend(["--region", arguments["region"]])
+                if "hours" in arguments:
+                    cmd_args.extend(["--hours", str(arguments["hours"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"💰 **Price Discovery — {arguments['gpu_type']}**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "gitops_init":
+                repo = arguments["repo"]
+                tool = arguments.get("tool", "argocd")
+                provider = arguments.get("provider", "github")
+                cluster = arguments.get("cluster", "production")
+        
+                cmd_args = ["gitops", "init",
+                             "--provider", provider,
+                             "--repo", repo,
+                             "--tool", tool,
+                             "--cluster", cluster]
+        
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+        
+                output_text = f"🔧 **GitOps Repository Initialized**\n\n"
+                if result["success"]:
+                    output_text += f"**Repository:** {repo}\n"
+                    output_text += f"**Tool:** {tool}\n"
+                    output_text += f"**Provider:** {provider}\n"
+                    output_text += f"**Cluster:** {cluster}\n\n"
+                    output_text += output
+                    output_text += "\n\n**Next steps:**\n"
+                    output_text += f"1. `terradev gitops bootstrap --tool {tool} --cluster {cluster}`\n"
+                    output_text += f"2. `terradev gitops sync --cluster {cluster} --environment prod`\n"
+                    output_text += f"3. `terradev gitops validate --dry-run --cluster {cluster}`"
+                else:
+                    output_text += f"⚠️ {output}"
+        
+                return CallToolResult(
+                    content=[TextContent(type="text", text=output_text)],
+                    isError=not result["success"]
+                )
+    
+            # ── v2.0.0 Handlers — Complete Agentic Loop ────────────────────────
+
+            elif tool_name == "train_stop":
+                cmd_args = ["train-stop", "--job-id", arguments["job_id"], "-f", "json"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "⏹️ **Training Stop**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Check final status with `train_status`, then optionally `train_resume` later."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "train_resume":
+                cmd_args = ["train-resume", "--job-id", arguments["job_id"], "-f", "json"]
+                if arguments.get("checkpoint_id"):
+                    cmd_args.extend(["--checkpoint-id", arguments["checkpoint_id"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "▶️ **Training Resume**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Monitor progress with `train_monitor`. Check `train_status` for ETA."
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 **Tip:** Ensure the job has checkpoints: `checkpoint_list`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "checkpoint_restore":
+                cmd_args = ["checkpoint", "restore", "--job-id", arguments["job_id"], "-f", "json"]
+                if arguments.get("step"):
+                    cmd_args.extend(["--step", str(arguments["step"])])
+                if arguments.get("checkpoint_id"):
+                    cmd_args.extend(["--checkpoint-id", arguments["checkpoint_id"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "💾 **Checkpoint Restore**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Resume training with `train_resume` or promote with `checkpoint_promote`."
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "💡 List available checkpoints: `checkpoint_list`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "checkpoint_promote":
+                cmd_args = ["checkpoint", "promote", "--job-id", arguments["job_id"],
+                             "--checkpoint-id", arguments["checkpoint_id"],
+                             "--dest", arguments["dest"], "-f", "json"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🏆 **Checkpoint Promoted**\n\n"
+                if result["success"]:
+                    output_text += f"**Destination:** {arguments['dest']}\n\n"
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Deploy for inference with `infer_deploy` or `inferx_deploy`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "checkpoint_delete":
+                cmd_args = ["checkpoint", "delete", "--job-id", arguments["job_id"],
+                             "--checkpoint-id", arguments["checkpoint_id"], "-f", "json"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🗑️ **Checkpoint Deleted**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "stage":
+                cmd_args = ["stage", "--dataset", arguments["dataset"]]
+                if arguments.get("target_regions"):
+                    cmd_args.extend(["--target-regions", arguments["target_regions"]])
+                if arguments.get("compression"):
+                    cmd_args.extend(["--compression", arguments["compression"]])
+                if arguments.get("plan_only"):
+                    cmd_args.append("--plan-only")
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "📦 **Data Staging**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Data is staged. Proceed with `train` to start training or `preflight` to validate nodes."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "infer_deploy":
+                model_path = arguments["model_path"]
+                name = arguments["name"]
+                # Cost guardrail: estimate and warn
+                est_cost = 0.0
+                gpu_type = arguments.get("gpu_type", "A100")
+                gpu_costs = {"H100": 3.50, "A100": 2.20, "A10G": 1.10, "L40S": 1.80, "L4": 0.80, "T4": 0.50}
+                est_cost = gpu_costs.get(gpu_type, 2.00) * arguments.get("max_workers", 3)
+
+                if arguments.get("dry_run"):
+                    output_text = "📋 **Inference Deployment Plan (Dry Run)**\n\n"
+                    output_text += f"**Model:** {model_path}\n"
+                    output_text += f"**Endpoint:** {name}\n"
+                    output_text += f"**GPU:** {gpu_type}\n"
+                    output_text += f"**Workers:** {arguments.get('min_workers', 0)}-{arguments.get('max_workers', 3)}\n"
+                    output_text += f"**Idle Timeout:** {arguments.get('idle_timeout', 300)}s\n"
+                    output_text += f"**Estimated Max Cost:** ${est_cost:.2f}/hr\n\n"
+                    output_text += "**requires_confirmation:** true\n"
+                    output_text += f"**estimated_cost:** ${est_cost:.2f}/hr (max {arguments.get('max_workers', 3)} workers × ${gpu_costs.get(gpu_type, 2.00):.2f}/hr)\n\n"
+                    budget_rate = gpu_costs.get(gpu_type, 2.00)
+                    output_text += f"**suggest_action:** Dry run complete: ${est_cost:.2f}/hr for {arguments.get('max_workers', 3)} workers. This requires confirmation — the cost scaler enforces a ${budget_rate:.2f}/hr-per-worker guardrail. Call `infer_deploy` without `dry_run` to execute."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+
+                cmd_args = ["infer-deploy", model_path, "--name", name]
+                if arguments.get("provider"):
+                    cmd_args.extend(["--provider", arguments["provider"]])
+                if arguments.get("gpu_type"):
+                    cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
+                if "idle_timeout" in arguments:
+                    cmd_args.extend(["--idle-timeout", str(arguments["idle_timeout"])])
+                if arguments.get("cost_optimize"):
+                    cmd_args.append("--cost-optimize")
+                if "min_workers" in arguments:
+                    cmd_args.extend(["--min-workers", str(arguments["min_workers"])])
+                if "max_workers" in arguments:
+                    cmd_args.extend(["--max-workers", str(arguments["max_workers"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🚀 **Inference Deployment**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += f"\n\n**estimated_cost:** ${est_cost:.2f}/hr (max)\n"
+                    output_text += f"**suggest_action:** Deployment active at ${est_cost:.2f}/hr (max). The orchestrator will enforce idle timeout and auto-scale constraints. Monitor: `infer_status`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "up":
+                cmd_args = ["up", "--job", arguments["job"]]
+                if arguments.get("gpu_type"):
+                    cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
+                if arguments.get("gpu_count"):
+                    cmd_args.extend(["--count", str(arguments["gpu_count"])])
+                if arguments.get("ttl"):
+                    cmd_args.extend(["--ttl", arguments["ttl"]])
+                if arguments.get("budget"):
+                    cmd_args.extend(["--budget", str(arguments["budget"])])
+                if arguments.get("region"):
+                    cmd_args.extend(["--region", arguments["region"]])
+                if arguments.get("fix_drift"):
+                    cmd_args.append("--fix-drift")
+                # Cost guardrail
+                gpu_type = arguments.get("gpu_type", "A100")
+                gpu_count = arguments.get("gpu_count", 1)
+                gpu_costs = {"H100": 3.50, "A100": 2.20, "A10G": 1.10, "L40S": 1.80, "L4": 0.80, "T4": 0.50}
+                est_hourly = gpu_costs.get(gpu_type, 2.00) * gpu_count
+                hours = arguments.get("hours", 1.0)
+                est_total = est_hourly * hours
+
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "⬆️ **Manifest-Cached Provision**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += f"\n\n**estimated_cost:** ${est_hourly:.2f}/hr × {hours}h = ${est_total:.2f}\n"
+                    if est_total > 50:
+                        output_text += "⚠️ **Cost Warning:** Estimated spend exceeds $50. Monitor with `status`.\n"
+                    output_text += f"**suggest_action:** Infrastructure provisioned via manifest-cached DAG ({gpu_count}× {gpu_type}, ${est_hourly:.2f}/hr). Drift detection is active. Next: `preflight` to validate nodes, then `train` to launch."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "rollback":
+                cmd_args = ["rollback", arguments["job_version"]]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "⏪ **Rollback**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Check current state with `manifests` and verify with `status`."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 List versions: `manifests`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "manifests":
+                cmd_args = ["manifests"]
+                if arguments.get("job"):
+                    cmd_args.extend(["--job", arguments["job"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "📋 **Cached Manifests**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "smart_deploy":
+                cmd_args = ["smart-deploy", "--image", arguments["image"], "--workload", arguments["workload"]]
+                if arguments.get("gpu_type"):
+                    cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
+                if arguments.get("budget"):
+                    cmd_args.extend(["--budget", str(arguments["budget"])])
+                if arguments.get("option") is not None:
+                    cmd_args.extend(["--option", str(arguments["option"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🧠 **Smart Deployment**\n\n"
+                if result["success"]:
+                    output_text += output
+                    if arguments.get("option") is None:
+                        output_text += "\n\n**requires_confirmation:** true\n"
+                        output_text += "**suggest_action:** Options ranked by cost/risk. Selection requires confirmation — the deployment graph enforces manifest checksums and drift detection before applying. Execute with `smart_deploy` and `option` parameter."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "helm_generate":
+                cmd_args = ["helm-generate", "--workload", arguments["workload"], "--image", arguments["image"]]
+                if arguments.get("gpu_type"):
+                    cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
+                if arguments.get("replicas"):
+                    cmd_args.extend(["--replicas", str(arguments["replicas"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "⎈ **Helm Chart Generated**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Apply with `kubectl apply -f` or deploy to cluster with `k8s_create`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "gitops_bootstrap":
+                tool = arguments["tool"]
+                cluster = arguments["cluster"]
+                cmd_args = ["gitops", "bootstrap", "--tool", tool, "--cluster", cluster]
+                if arguments.get("namespace"):
+                    cmd_args.extend(["--namespace", arguments["namespace"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"🔧 **GitOps Bootstrap ({tool})**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += f"\n\n**suggest_action:** Sync with `gitops_sync --cluster {cluster}`. Validate with `gitops_validate`."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 Initialize first: `gitops_init`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "gitops_sync":
+                cluster = arguments["cluster"]
+                cmd_args = ["gitops", "sync", "--cluster", cluster]
+                if arguments.get("environment"):
+                    cmd_args.extend(["--environment", arguments["environment"]])
+                if arguments.get("tool"):
+                    cmd_args.extend(["--tool", arguments["tool"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"🔄 **GitOps Sync — {cluster}**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Validate sync with `gitops_validate`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "gitops_validate":
+                cmd_args = ["gitops", "validate"]
+                if arguments.get("cluster"):
+                    cmd_args.extend(["--cluster", arguments["cluster"]])
+                if arguments.get("dry_run", True):
+                    cmd_args.append("--dry-run")
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "✅ **GitOps Validation**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "orchestrator_start":
+                cmd_args = ["orchestrator-start"]
+                if arguments.get("gpu_id") is not None:
+                    cmd_args.extend(["--gpu-id", str(arguments["gpu_id"])])
+                if arguments.get("memory_gb"):
+                    cmd_args.extend(["--memory-gb", str(arguments["memory_gb"])])
+                if arguments.get("policy"):
+                    cmd_args.extend(["--policy", arguments["policy"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🎛️ **Model Orchestrator Started**\n\n"
+                if result["success"]:
+                    output_text += output
+                    gpu_id = arguments.get('gpu_id', 0)
+                    memory_gb = arguments.get('memory_gb', 80)
+                    policy = arguments.get('policy', 'billing_optimized')
+                    output_text += f"\n\n**suggest_action:** Orchestrator is enforcing memory invariants on GPU {gpu_id} ({memory_gb}GB, {policy} policy). Register models to enter the scheduling graph: `orchestrator_register`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "orchestrator_register":
+                cmd_args = ["orchestrator-register", arguments["model_id"], arguments["model_path"]]
+                if arguments.get("framework"):
+                    cmd_args.extend(["--framework", arguments["framework"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"📝 **Model Registered: {arguments['model_id']}**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += f"\n\n**suggest_action:** Model `{arguments['model_id']}` is now in the scheduling graph. The orchestrator will enforce memory and cost constraints on load. Next: `orchestrator_load`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "orchestrator_load":
+                cmd_args = ["orchestrator-load", arguments["model_id"]]
+                if arguments.get("force"):
+                    cmd_args.append("--force")
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"📥 **Model Loaded: {arguments['model_id']}**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Model loaded within memory budget. The orchestrator will auto-evict if idle >15min under billing-optimized policy. Verify inference: `orchestrator_infer`."
+                else:
+                    output_text += f"⚠️ Load blocked: {output}\n\nThe cost scaler or memory invariant rejected this load. Use `--force` to override constraints, or free memory with `orchestrator_evict`."
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "orchestrator_evict":
+                cmd_args = ["orchestrator-evict", arguments["model_id"]]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"📤 **Model Evicted: {arguments['model_id']}**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "orchestrator_status":
+                cmd_args = ["orchestrator-status"]
+                if arguments.get("model_id"):
+                    cmd_args.append(arguments["model_id"])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🎛️ **Orchestrator Status**\n\n"
+                if result["success"]:
+                    output_text += output
+                    # Agent recommendations based on output
+                    if "utilization" in output.lower():
+                        output_text += "\n\n**recommend:** "
+                        if "90%" in output or "95%" in output or "100%" in output:
+                            output_text += "Memory invariant near threshold. Eviction policy will auto-reclaim from lowest-priority idle models. Manual override: `orchestrator_evict`."
+                        elif "10%" in output or "15%" in output or "20%" in output:
+                            output_text += "Memory underutilized — scheduling graph has capacity. Load more models with `orchestrator_load` to increase warm pool coverage."
+                        else:
+                            output_text += "Memory utilization within policy bounds. The orchestrator is maintaining headroom for burst loads."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 Start orchestrator first: `orchestrator_start`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "orchestrator_infer":
+                cmd_args = ["orchestrator-infer", arguments["model_id"]]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"⚡ **Inference Test: {arguments['model_id']}**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "warm_pool_start":
+                cmd_args = ["warm-pool-start"]
+                if arguments.get("strategy"):
+                    cmd_args.extend(["--strategy", arguments["strategy"]])
+                if arguments.get("max_warm"):
+                    cmd_args.extend(["--max-warm", str(arguments["max_warm"])])
+                if arguments.get("min_warm"):
+                    cmd_args.extend(["--min-warm", str(arguments["min_warm"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🔥 **Warm Pool Started**\n\n"
+                if result["success"]:
+                    output_text += output
+                    strategy = arguments.get('strategy', 'traffic_based')
+                    max_warm = arguments.get('max_warm', 10)
+                    min_warm = arguments.get('min_warm', 3)
+                    output_text += f"\n\n**suggest_action:** Warm pool enforcing [{min_warm}, {max_warm}] model bounds under {strategy} policy. Register models to enter the warming graph: `warm_pool_register`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "warm_pool_status":
+                cmd_args = ["warm-pool-status"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🔥 **Warm Pool Status**\n\n"
+                if result["success"]:
+                    output_text += output
+                    # Agent recommendation
+                    output_text += "\n\n**recommend:** "
+                    if "hit rate" in output.lower():
+                        output_text += "The warm pool enforces model bounds and eviction policy. If hit rate is below 80%, the pool's constraints may be too aggressive — consider increasing `max_warm` or switching strategy."
+                    else:
+                        output_text += "Warm pool is enforcing its scheduling invariants. Cold starts are being minimized within the configured bounds."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 Start warm pool first: `warm_pool_start`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "cost_scaler_start":
+                cmd_args = ["cost-scaler-start"]
+                if arguments.get("strategy"):
+                    cmd_args.extend(["--strategy", arguments["strategy"]])
+                if arguments.get("budget"):
+                    cmd_args.extend(["--budget", str(arguments["budget"])])
+                if arguments.get("cost_per_gb"):
+                    cmd_args.extend(["--cost-per-gb", str(arguments["cost_per_gb"])])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "💰 **Cost Scaler Started**\n\n"
+                if result["success"]:
+                    output_text += output
+                    strategy = arguments.get('strategy', 'balance_cost_latency')
+                    budget = arguments.get('budget', 15.0)
+                    output_text += f"\n\n**suggest_action:** Cost scaler enforcing ${budget:.2f}/hr budget under {strategy} policy. The scaler will block loads that exceed budget constraints. Monitor: `cost_scaler_status`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "cost_scaler_status":
+                cmd_args = ["cost-scaler-status"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "💰 **Cost Scaler Status**\n\n"
+                if result["success"]:
+                    output_text += output
+                    # Agent recommendations
+                    output_text += "\n\n**recommend:** "
+                    if "budget" in output.lower() and ("exceed" in output.lower() or "over" in output.lower()):
+                        output_text += "⚠️ Budget constraint active: the scaler will block new model loads until utilization drops below 80%. Reduce spend with `orchestrator_evict` or switch to `minimize_cost` strategy."
+                    elif "under" in output.lower():
+                        output_text += "Budget constraint has headroom. The scaler permits new loads within the remaining budget envelope."
+                    else:
+                        output_text += "Cost invariants holding. The scaler is maintaining spend within configured bounds."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 Start cost scaler first: `cost_scaler_start`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "inferx_configure":
+                cmd_args = ["inferx", "configure", "--api-key", arguments["api_key"]]
+                if arguments.get("endpoint"):
+                    cmd_args.extend(["--endpoint", arguments["endpoint"]])
+                if arguments.get("region"):
+                    cmd_args.extend(["--region", arguments["region"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🔑 **InferX Configured**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Deploy a model with `inferx_deploy` or check quotes with `inferx_quote`."
+                else:
+                    output_text += f"⚠️ {output}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "inferx_delete":
+                cmd_args = ["inferx", "delete", "--model-id", arguments["model_id"]]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"🗑️ **InferX Deployment Deleted: {arguments['model_id']}**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "inferx_usage":
+                cmd_args = ["inferx", "usage"]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "📊 **InferX Usage**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Optimize costs with `inferx_optimize`."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 Configure InferX first: `inferx_configure`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "inferx_quote":
+                cmd_args = ["inferx", "quote"]
+                if arguments.get("gpu_type"):
+                    cmd_args.extend(["--gpu-type", arguments["gpu_type"]])
+                if arguments.get("region"):
+                    cmd_args.extend(["--region", arguments["region"]])
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "💰 **InferX Pricing Quote**\n\n"
+                if result["success"]:
+                    output_text += output
+                    output_text += "\n\n**suggest_action:** Deploy with `inferx_deploy` at these rates."
+                else:
+                    output_text += f"⚠️ {output}\n\n💡 Configure InferX first: `inferx_configure`"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "hf_space_status":
+                cmd_args = ["hf-space", "--status", arguments["space_name"]]
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = f"🤗 **HF Space Status: {arguments['space_name']}**\n\n" + output
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "run_workflow":
+                # Workflow primitives — runs a YAML pipeline or built-in template
+                if arguments.get("template"):
+                    cmd_args = ["workflow", "run", "--template", arguments["template"]]
+                elif arguments.get("workflow"):
+                    cmd_args = ["workflow", "run", arguments["workflow"]]
+                else:
+                    return CallToolResult(
+                        content=[TextContent(type="text", text="⚠️ Provide either `workflow` (YAML path) or `template` (built-in).")],
+                        isError=True
+                    )
+                if arguments.get("dry_run"):
+                    cmd_args.append("--dry-run")
+                result = await execute_terradev_command(cmd_args)
+                output = result["stdout"] if result["success"] else result["stderr"]
+                output_text = "🔄 **Workflow Execution**\n\n"
+                if result["success"]:
+                    output_text += output
+                    if arguments.get("dry_run"):
+                        output_text += "\n\n**requires_confirmation:** true\n"
+                        output_text += "**suggest_action:** Review the plan above. Run again without `dry_run` to execute."
+                    else:
+                        output_text += "\n\n**suggest_action:** Monitor progress with `active_context` or `train_status`."
+                else:
+                    output_text += f"⚠️ {output}\n\n"
+                    output_text += "**Available templates:** finetune-llama, inference-deploy, benchmark-gpu, cost-optimize"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "active_context":
+                # Composite tool: gather state from multiple commands
+                context_parts = []
+
+                # 1. Running training jobs
+                jobs_result = await execute_terradev_command(["train-status", "-f", "json"])
+                if jobs_result["success"]:
+                    context_parts.append(f"**Training Jobs:**\n{jobs_result['stdout']}")
+                else:
+                    context_parts.append("**Training Jobs:** None running")
+
+                # 2. Active instances
+                status_result = await execute_terradev_command(["status", "-f", "json"])
+                if status_result["success"]:
+                    context_parts.append(f"\n**Active Instances:**\n{status_result['stdout']}")
+                else:
+                    context_parts.append("\n**Active Instances:** None")
+
+                # 3. Cost analytics (last 7 days)
+                analytics_result = await execute_terradev_command(["analytics", "--days", "7", "-f", "json"])
+                if analytics_result["success"]:
+                    context_parts.append(f"\n**Spend (7 days):**\n{analytics_result['stdout']}")
+                else:
+                    context_parts.append("\n**Spend:** No data")
+
+                output_text = "🏠 **Active Context — Terradev State**\n\n"
+                output_text += "\n".join(context_parts)
+                output_text += "\n\n**suggest_action:** "
+                if jobs_result["success"] and "running" in jobs_result["stdout"].lower():
+                    output_text += "You have running jobs. Monitor with `train_monitor` or check `train_status`."
+                elif status_result["success"] and status_result["stdout"].strip() and status_result["stdout"].strip() != "[]":
+                    output_text += "You have active instances. Consider `optimize` to find cheaper alternatives."
+                else:
+                    output_text += "No active workloads. Start with `quote_gpu` to compare prices, then `provision_gpu` or `up`."
                 return CallToolResult(content=[TextContent(type="text", text=output_text)])
-            else:
-                return CallToolResult(content=[TextContent(type="text", text=f"❌ kubectl failed: {stderr.decode()}")], isError=True)
-        except FileNotFoundError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ kubectl not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
 
-    elif tool_name == "kserve_status":
-        name = arguments["name"]
-        ns = arguments.get("namespace", "default")
-        try:
-            result = await asyncio.create_subprocess_exec(
-                "kubectl", "get", "inferenceservice", name, "-n", ns, "-o", "json",
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-            )
-            stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
-            if result.returncode == 0:
-                data = json.loads(stdout.decode())
-                status = data.get("status", {})
-                conditions = status.get("conditions", [])
-                url = status.get("url", "N/A")
-                output_text = f"☸️ **KServe Status — {name}**\n\n"
-                output_text += f"**URL:** {url}\n\n**Conditions:**\n"
-                for c in conditions:
-                    icon = "✅" if c.get("status") == "True" else "❌"
-                    output_text += f"  - {icon} **{c.get('type')}**: {c.get('message', '')}\n"
-                return CallToolResult(content=[TextContent(type="text", text=output_text)])
-            else:
-                return CallToolResult(content=[TextContent(type="text", text=f"❌ {stderr.decode()}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+            # ── v4.0.0 Handlers: ML Services ────────────────────────────────────
 
-    # ── Egress Optimizer Handlers ────────────────────────────────────────
+            elif tool_name == "ray_status":
+                cmd = ["ray", "status"]
+                if arguments.get("detailed", True):
+                    cmd.append("--details")
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    output_text = "🔵 **Ray Cluster Status**\n\n"
+                    if result.returncode == 0:
+                        output_text += output
+                    else:
+                        output_text += f"⚠️ {output}\n\n💡 Start a cluster with `ray_start`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed. Run: `pip install ray[default]`")], isError=True)
+                except asyncio.TimeoutError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Ray status timed out.")], isError=True)
 
-    elif tool_name == "egress_cheapest_route":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.egress_optimizer import EgressOptimizer
-            optimizer = EgressOptimizer()
-            src = f"{arguments['source_provider']}:{arguments['source_region']}"
-            dst = f"{arguments['dest_provider']}:{arguments['dest_region']}"
-            size_gb = arguments["size_gb"]
-            route = optimizer.find_cheapest_route(src, dst, size_gb)
-            output_text = f"🌐 **Cheapest Egress Route**\n\n"
-            output_text += f"**From:** {src}\n**To:** {dst}\n**Size:** {size_gb}GB\n\n"
-            output_text += f"```json\n{json.dumps(route, indent=2, default=str)[:2000]}\n```\n\n"
-            output_text += "**suggest_action:** Use `stage` or `egress_optimize_staging` to execute the transfer."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+            elif tool_name == "ray_start":
+                head = arguments.get("head", True)
+                port = arguments.get("port", 6379)
+                if head:
+                    cmd = ["ray", "start", "--head", "--port", str(port), "--dashboard-host", "0.0.0.0"]
+                    if arguments.get("num_gpus"):
+                        cmd.extend(["--num-gpus", str(arguments["num_gpus"])])
+                else:
+                    addr = arguments.get("head_address", f"localhost:{port}")
+                    cmd = ["ray", "start", "--address", addr]
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=30)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    mode = "head" if head else "worker"
+                    if result.returncode == 0:
+                        output_text = f"✅ **Ray {mode} node started**\n\n{output}\n\n"
+                        output_text += "**suggest_action:** Check cluster with `ray_status`. Submit jobs with `ray_submit_job`."
+                    else:
+                        output_text = f"❌ **Failed to start Ray {mode} node**\n\n{output}"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed. Run: `pip install ray[default]`")], isError=True)
 
-    elif tool_name == "egress_optimize_staging":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.egress_optimizer import EgressOptimizer
-            optimizer = EgressOptimizer()
-            source_uri = arguments["source_uri"]
-            targets = arguments["target_regions"]
-            size_gb = arguments["size_gb"]
-            plan = optimizer.optimize_transfer_plan(source_uri, targets, size_gb)
-            output_text = f"🌐 **Optimized Staging Plan**\n\n"
-            output_text += f"**Source:** {source_uri}\n**Targets:** {', '.join(targets)}\n**Size:** {size_gb}GB\n\n"
-            output_text += f"```json\n{json.dumps(plan, indent=2, default=str)[:2000]}\n```\n\n"
-            output_text += "**suggest_action:** Execute with `stage` tool."
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+            elif tool_name == "ray_stop":
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        "ray", "stop", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
+                    output = stdout.decode()
+                    return CallToolResult(content=[TextContent(type="text", text=f"⏹️ **Ray Cluster Stopped**\n\n{output}")])
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed.")], isError=True)
 
-    # ── v5.0.0: HuggingFace Hub Handlers ────────────────────────────────
+            elif tool_name == "ray_submit_job":
+                script = arguments["script"]
+                cmd = ["ray", "job", "submit", "--", "python", script]
+                if arguments.get("job_name"):
+                    cmd = ["ray", "job", "submit", "--submission-id", arguments["job_name"], "--", "python", script]
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=60)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    if result.returncode == 0:
+                        output_text = f"🚀 **Ray Job Submitted**\n\n**Script:** {script}\n\n{output}\n\n"
+                        output_text += "**suggest_action:** Monitor with `ray_list_jobs` or check dashboard with `ray_status`."
+                    else:
+                        output_text = f"❌ **Job submission failed**\n\n{output}"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed.")], isError=True)
 
-    elif tool_name == "hf_list_models":
-        try:
-            api_key = arguments["api_key"]
-            params = {"limit": arguments.get("limit", 20)}
-            if arguments.get("author"):
-                params["author"] = arguments["author"]
-            if arguments.get("search"):
-                params["search"] = arguments["search"]
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    "https://huggingface.co/api/models",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    params=params,
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status == 200:
-                        models = await resp.json()
-                        output_text = f"🤗 **HuggingFace Models** ({len(models)} results)\n\n"
-                        for m in models[:int(params["limit"])]:
-                            downloads = m.get("downloads", 0)
-                            likes = m.get("likes", 0)
-                            pipeline = m.get("pipeline_tag", "N/A")
-                            output_text += f"- **{m['modelId']}** — ⬇️ {downloads:,} | ❤️ {likes} | 🏷️ {pipeline}\n"
+            elif tool_name == "ray_list_jobs":
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        "ray", "job", "list", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    output_text = "📋 **Ray Jobs**\n\n" + (output or "No jobs found.")
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Ray not installed.")], isError=True)
+
+            elif tool_name == "ray_wide_ep_deploy":
+                # Use EnhancedRayService to generate Wide-EP config
+                model_id = arguments["model_id"]
+                tp = arguments.get("tp_size", 1)
+                dp = arguments.get("dp_size", 8)
+                mem_util = arguments.get("gpu_memory_utilization", 0.85)
+                max_len = arguments.get("max_model_len", 32768)
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.ray_enhanced import EnhancedRayService, EnhancedRayConfig
+                    svc = EnhancedRayService(EnhancedRayConfig(
+                        model_id=model_id, tp_size=tp, dp_size=dp,
+                        gpu_memory_utilization=mem_util, max_model_len=max_len
+                    ))
+                    config = svc.generate_wide_ep_deployment(model_id, tp, dp, mem_util, max_len)
+                    output_text = f"🧬 **Wide-EP Deployment Config — {model_id}**\n\n"
+                    output_text += f"**Pattern:** Wide Expert Parallelism\n"
+                    output_text += f"**TP:** {config['engine_config']['tensor_parallel_size']}, **DP:** {config['engine_config']['data_parallel_size']}\n"
+                    output_text += f"**Experts/rank:** {config['model_profile']['experts_per_rank']}\n"
+                    output_text += f"**EPLB:** {config['engine_config']['enable_eplb']}, **DBO:** {config['engine_config']['enable_dbo']}\n\n"
+                    output_text += f"**Engine Config:**\n```json\n{json.dumps(config['engine_config'], indent=2)}\n```\n\n"
+                    output_text += f"**Env Vars:**\n```json\n{json.dumps(config['env_vars'], indent=2)}\n```\n"
+                    if arguments.get("generate_script", True):
+                        script = svc.generate_wide_ep_script(model_id, tp, dp)
+                        output_text += f"\n**Executable Script:**\n```python\n{script}\n```\n"
+                    output_text += "\n**suggest_action:** Save the script and run it on a Ray cluster with `ray_submit_job`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found in path. Ensure terradev_cli is installed.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Wide-EP generation failed: {e}")], isError=True)
+
+            elif tool_name == "ray_disagg_pd_deploy":
+                model_id = arguments["model_id"]
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.ray_enhanced import EnhancedRayService, EnhancedRayConfig
+                    svc = EnhancedRayService(EnhancedRayConfig(
+                        model_id=model_id,
+                        prefill_tp=arguments.get("prefill_tp", 1), prefill_dp=arguments.get("prefill_dp", 4),
+                        decode_tp=arguments.get("decode_tp", 1), decode_dp=arguments.get("decode_dp", 4),
+                        kv_connector=arguments.get("kv_connector", "NixlConnector"),
+                    ))
+                    config = svc.generate_disaggregated_pd_deployment(model_id)
+                    pc = config["prefill_config"]
+                    dc = config["decode_config"]
+                    output_text = f"⚡ **Disaggregated P/D Deployment — {model_id}**\n\n"
+                    output_text += f"**Prefill:** TP={pc['tensor_parallel_size']}, DP={pc['data_parallel_size']} (compute-bound)\n"
+                    output_text += f"**Decode:** TP={dc['tensor_parallel_size']}, DP={dc['data_parallel_size']} (memory-bound)\n"
+                    output_text += f"**KV Connector:** {config['kv_connector']['type']}\n\n"
+                    output_text += f"**Config:**\n```json\n{json.dumps(config, indent=2, default=str)}\n```\n"
+                    if arguments.get("generate_script", True):
+                        script = svc.generate_disaggregated_pd_script(model_id)
+                        output_text += f"\n**Executable Script:**\n```python\n{script}\n```\n"
+                    output_text += "\n**suggest_action:** Deploy on a Ray cluster: save the script, then `ray_submit_job`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Disagg P/D generation failed: {e}")], isError=True)
+
+            elif tool_name == "ray_parallelism_strategy":
+                model_id = arguments["model_id"]
+                gpu_count = arguments.get("gpu_count", 8)
+                gpu_mem = arguments.get("gpu_memory_gb", 80.0)
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.ray_enhanced import EnhancedRayService, EnhancedRayConfig
+                    svc = EnhancedRayService(EnhancedRayConfig(model_id=model_id, gpu_count=gpu_count))
+                    strategy = svc.compute_parallelism_strategy(gpu_count, gpu_mem)
+                    output_text = f"🧠 **Parallelism Strategy — {model_id}**\n\n"
+                    output_text += f"**Model:** {strategy['total_params_b']}B params ({strategy['active_params_b']}B active), {strategy['num_experts']} experts\n"
+                    output_text += f"**Weight:** {strategy['total_weight_gb']}GB total, {strategy['active_memory_gb']}GB active\n"
+                    output_text += f"**GPUs:** {strategy['gpu_count']}× {gpu_mem}GB\n\n"
+                    output_text += f"**Recommended:** TP={strategy['recommended_tp']}, DP={strategy['recommended_dp']}\n"
+                    output_text += f"**Expert Parallel:** {strategy['expert_parallel']} ({strategy['experts_per_rank']} experts/rank)\n"
+                    output_text += f"**EPLB:** {strategy['eplb_enabled']}\n\n"
+                    output_text += f"**Rationale:** {strategy['rationale']}\n\n"
+                    output_text += "**suggest_action:** Apply with `ray_wide_ep_deploy` or `moe_deploy`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Strategy computation failed: {e}")], isError=True)
+
+            # ── vLLM Lifecycle Handlers ──────────────────────────────────────────
+
+            elif tool_name == "vllm_start":
+                ip = arguments["instance_ip"]
+                model = arguments["model"]
+                port = arguments.get("port", 8000)
+                tp = arguments.get("tp_size", 1)
+                mem = arguments.get("gpu_memory_utilization", 0.9)
+                user = arguments.get("ssh_user", "root")
+                key = arguments.get("ssh_key")
+                api_key = arguments.get("api_key")
+                cmd_parts = ["vllm", "serve", model, "--host", "0.0.0.0", "--port", str(port),
+                              "--gpu-memory-utilization", str(mem), "--tensor-parallel-size", str(tp),
+                              "--enable-sleep-mode", "--kv-connector", "offloading"]
+                if api_key:
+                    cmd_parts.extend(["--api-key", api_key])
+                exec_line = " ".join(cmd_parts)
+                service = f"""[Unit]\nDescription=vLLM {model}\nAfter=network.target\n[Service]\nType=simple\nExecStart={exec_line}\nRestart=always\nRestartSec=10\nEnvironment=VLLM_SERVER_DEV_MODE=1\n[Install]\nWantedBy=multi-user.target"""
+                setup = f"echo '{service}' > /etc/systemd/system/vllm.service && systemctl daemon-reload && systemctl enable vllm && systemctl start vllm && sleep 5 && systemctl status vllm"
+                ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
+                full_cmd = f"{ssh_base} '{setup}'"
+                result = await execute_shell_command(full_cmd)
+                if result["success"]:
+                    output_text = f"✅ **vLLM Server Started**\n\n**Model:** {model}\n**Endpoint:** http://{ip}:{port}/v1\n**TP:** {tp}\n**Sleep Mode:** enabled\n**KV Offloading:** enabled\n\n{result['stdout']}\n\n"
+                    output_text += f"**suggest_action:** Test with `vllm_inference`. Manage power with `vllm_sleep`/`vllm_wake`."
+                else:
+                    output_text = f"❌ **Failed to start vLLM**\n\n{result['stderr']}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "vllm_stop":
+                ip = arguments["instance_ip"]
+                user = arguments.get("ssh_user", "root")
+                key = arguments.get("ssh_key")
+                ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
+                full_cmd = f"{ssh_base} 'systemctl stop vllm && systemctl disable vllm && rm -f /etc/systemd/system/vllm.service && systemctl daemon-reload'"
+                result = await execute_shell_command(full_cmd)
+                output_text = f"⏹️ **vLLM Server Stopped** on {ip}\n\n{result['stdout']}" if result["success"] else f"❌ {result['stderr']}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "vllm_inference":
+                endpoint = arguments["endpoint"].rstrip("/")
+                model = arguments["model"]
+                max_tokens = arguments.get("max_tokens", 100)
+                api_key = arguments.get("api_key")
+                headers = {"Content-Type": "application/json"}
+                if api_key:
+                    headers["Authorization"] = f"Bearer {api_key}"
+                if arguments.get("messages"):
+                    url = f"{endpoint}/v1/chat/completions"
+                    payload = {"model": model, "messages": arguments["messages"], "max_tokens": max_tokens, "stream": False}
+                elif arguments.get("prompt"):
+                    url = f"{endpoint}/v1/completions"
+                    payload = {"model": model, "prompt": arguments["prompt"], "max_tokens": max_tokens, "stream": False}
+                else:
+                    return CallToolResult(content=[TextContent(type="text", text="⚠️ Provide either `prompt` or `messages`.")], isError=True)
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(url, json=payload, headers=headers, timeout=aiohttp.ClientTimeout(total=60)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                if "choices" in data and data["choices"]:
+                                    if "message" in data["choices"][0]:
+                                        text = data["choices"][0]["message"]["content"]
+                                    else:
+                                        text = data["choices"][0].get("text", "")
+                                    output_text = f"⚡ **vLLM Inference — {model}**\n\n{text}\n\n"
+                                    if data.get("usage"):
+                                        u = data["usage"]
+                                        output_text += f"**Tokens:** {u.get('prompt_tokens', '?')} in → {u.get('completion_tokens', '?')} out"
+                                else:
+                                    output_text = f"⚡ **Response:**\n```json\n{json.dumps(data, indent=2)}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ vLLM returned {resp.status}: {body}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Inference failed: {e}")], isError=True)
+
+            elif tool_name == "vllm_info":
+                endpoint = arguments["endpoint"].rstrip("/")
+                api_key = arguments.get("api_key")
+                headers = {}
+                if api_key:
+                    headers["Authorization"] = f"Bearer {api_key}"
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(f"{endpoint}/v1/models", headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                models = data.get("data", [])
+                                output_text = f"ℹ️ **vLLM Server Info — {endpoint}**\n\n"
+                                output_text += f"**Models loaded:** {len(models)}\n"
+                                for m in models:
+                                    parent = m.get("parent")
+                                    tag = " (LoRA)" if parent else " (base)"
+                                    output_text += f"  - **{m.get('id', 'unknown')}**{tag}\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Server returned {resp.status}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "vllm_sleep":
+                endpoint = arguments["endpoint"].rstrip("/")
+                level = arguments.get("level", 1)
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(f"{endpoint}/sleep?level={level}", timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                return CallToolResult(content=[TextContent(type="text", text=f"😴 **vLLM Server Sleeping** (level {level})\n\nGPU memory freed. Wake with `vllm_wake`.")])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Sleep failed: {resp.status} {body}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "vllm_wake":
+                endpoint = arguments["endpoint"].rstrip("/")
+                level = arguments.get("sleep_level", 1)
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(f"{endpoint}/wake_up", timeout=aiohttp.ClientTimeout(total=60)) as resp:
+                            if resp.status != 200:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Wake failed: {resp.status} {body}")], isError=True)
+                        if level == 2:
+                            async with session.post(f"{endpoint}/collective_rpc", json={"method": "reload_weights"}, timeout=aiohttp.ClientTimeout(total=120)) as resp:
+                                if resp.status != 200:
+                                    return CallToolResult(content=[TextContent(type="text", text="❌ reload_weights failed")], isError=True)
+                            async with session.post(f"{endpoint}/reset_prefix_cache", timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                                pass
+                        return CallToolResult(content=[TextContent(type="text", text=f"☀️ **vLLM Server Awake** (from level {level})\n\nReady for inference.")])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── SGLang Handlers ──────────────────────────────────────────────────
+
+            elif tool_name == "sglang_start":
+                ip = arguments["instance_ip"]
+                model = arguments["model"]
+                port = arguments.get("port", 8000)
+                tp = arguments.get("tp_size", 1)
+                dp = arguments.get("dp_size", 8)
+                ep = arguments.get("enable_expert_parallel", False)
+                user = arguments.get("ssh_user", "root")
+                key = arguments.get("ssh_key")
+                cmd_parts = ["python3", "-m", "sglang.launch_server", "--model-path", model,
+                              "--host", "0.0.0.0", "--port", str(port),
+                              "--tp-size", str(tp), "--dp-size", str(dp), "--trust-remote-code"]
+                if ep:
+                    cmd_parts.append("--enable-expert-parallel")
+                exec_line = " ".join(cmd_parts)
+                service = f"""[Unit]\nDescription=SGLang {model}\nAfter=network.target\n[Service]\nType=simple\nExecStart={exec_line}\nRestart=always\nRestartSec=10\nEnvironment=VLLM_USE_DEEP_GEMM=1\nEnvironment=VLLM_ALL2ALL_BACKEND=deepep_low_latency\n[Install]\nWantedBy=multi-user.target"""
+                setup = f"echo '{service}' > /etc/systemd/system/sglang.service && systemctl daemon-reload && systemctl enable sglang && systemctl start sglang && sleep 5 && systemctl status sglang"
+                ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
+                result = await execute_shell_command(f"{ssh_base} '{setup}'")
+                if result["success"]:
+                    output_text = f"✅ **SGLang Server Started**\n\n**Model:** {model}\n**Endpoint:** http://{ip}:{port}/v1\n**TP:** {tp}, **DP:** {dp}\n**Expert Parallel:** {ep}\n\n{result['stdout']}\n\n"
+                    output_text += "**suggest_action:** Test with `sglang_inference`. Check metrics with `sglang_metrics`."
+                else:
+                    output_text = f"❌ **Failed to start SGLang**\n\n{result['stderr']}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "sglang_stop":
+                ip = arguments["instance_ip"]
+                user = arguments.get("ssh_user", "root")
+                key = arguments.get("ssh_key")
+                ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
+                result = await execute_shell_command(f"{ssh_base} 'systemctl stop sglang && systemctl disable sglang && rm -f /etc/systemd/system/sglang.service && systemctl daemon-reload'")
+                output_text = f"⏹️ **SGLang Server Stopped** on {ip}" if result["success"] else f"❌ {result['stderr']}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "sglang_inference":
+                endpoint = arguments["endpoint"].rstrip("/")
+                model = arguments["model"]
+                max_tokens = arguments.get("max_tokens", 100)
+                api_key = arguments.get("api_key")
+                headers = {"Content-Type": "application/json"}
+                if api_key:
+                    headers["Authorization"] = f"Bearer {api_key}"
+                if arguments.get("messages"):
+                    url = f"{endpoint}/v1/chat/completions"
+                    payload = {"model": model, "messages": arguments["messages"], "max_tokens": max_tokens, "stream": False}
+                elif arguments.get("prompt"):
+                    url = f"{endpoint}/v1/completions"
+                    payload = {"model": model, "prompt": arguments["prompt"], "max_tokens": max_tokens, "stream": False}
+                else:
+                    return CallToolResult(content=[TextContent(type="text", text="⚠️ Provide either `prompt` or `messages`.")], isError=True)
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(url, json=payload, headers=headers, timeout=aiohttp.ClientTimeout(total=60)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                if "choices" in data and data["choices"]:
+                                    if "message" in data["choices"][0]:
+                                        text = data["choices"][0]["message"]["content"]
+                                    else:
+                                        text = data["choices"][0].get("text", "")
+                                    output_text = f"⚡ **SGLang Inference — {model}**\n\n{text}\n\n"
+                                    if data.get("usage"):
+                                        u = data["usage"]
+                                        output_text += f"**Tokens:** {u.get('prompt_tokens', '?')} in → {u.get('completion_tokens', '?')} out"
+                                else:
+                                    output_text = f"⚡ **Response:**\n```json\n{json.dumps(data, indent=2)}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ SGLang returned {resp.status}: {body}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Inference failed: {e}")], isError=True)
+
+            elif tool_name == "sglang_metrics":
+                endpoint = arguments["endpoint"].rstrip("/")
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(f"{endpoint}/metrics", timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                            if resp.status == 200:
+                                raw = await resp.text()
+                                output_text = f"📊 **SGLang Metrics — {endpoint}**\n\n```\n{raw[:3000]}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Metrics endpoint returned {resp.status}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── Ollama Handlers ──────────────────────────────────────────────────
+
+            elif tool_name == "ollama_list":
+                endpoint = arguments.get("endpoint", "http://localhost:11434")
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(f"{endpoint}/api/tags", timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                models = data.get("models", [])
+                                output_text = f"🦙 **Ollama Models — {endpoint}**\n\n"
+                                if models:
+                                    for m in models:
+                                        size_gb = m.get("size", 0) / (1024**3)
+                                        output_text += f"  - **{m['name']}** ({size_gb:.1f}GB)\n"
+                                else:
+                                    output_text += "No models found. Pull one with `ollama_pull`."
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Ollama returned {resp.status}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Cannot connect to Ollama: {e}")], isError=True)
+
+            elif tool_name == "ollama_pull":
+                model = arguments["model"]
+                ip = arguments["instance_ip"]
+                user = arguments.get("ssh_user", "root")
+                key = arguments.get("ssh_key")
+                ssh_base = f"ssh -o StrictHostKeyChecking=no{' -i ' + key if key else ''} {user}@{ip}"
+                result = await execute_shell_command(f"{ssh_base} 'ollama pull {model}'", timeout=600)
+                if result["success"]:
+                    output_text = f"📥 **Model Pulled: {model}** on {ip}\n\n{result['stdout']}\n\n"
+                    output_text += f"**suggest_action:** Generate with `ollama_generate` or chat with `ollama_chat`."
+                else:
+                    output_text = f"❌ **Pull failed**\n\n{result['stderr']}"
+                return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=not result["success"])
+
+            elif tool_name == "ollama_generate":
+                endpoint = arguments.get("endpoint", "http://localhost:11434")
+                model = arguments["model"]
+                prompt = arguments["prompt"]
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(f"{endpoint}/api/generate", json={"model": model, "prompt": prompt, "stream": False}, timeout=aiohttp.ClientTimeout(total=60)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                output_text = f"🦙 **Ollama Generate — {model}**\n\n{data.get('response', '')}"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "ollama_chat":
+                endpoint = arguments.get("endpoint", "http://localhost:11434")
+                model = arguments["model"]
+                messages = arguments["messages"]
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(f"{endpoint}/api/chat", json={"model": model, "messages": messages, "stream": False}, timeout=aiohttp.ClientTimeout(total=60)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                reply = data.get("message", {}).get("content", "")
+                                output_text = f"🦙 **Ollama Chat — {model}**\n\n{reply}"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "ollama_model_info":
+                endpoint = arguments.get("endpoint", "http://localhost:11434")
+                model = arguments["model"]
+                try:
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(f"{endpoint}/api/show", json={"name": model}, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                output_text = f"ℹ️ **Ollama Model Info — {model}**\n\n```json\n{json.dumps(data, indent=2)[:3000]}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Model not found: {resp.status}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── W&B Handlers ─────────────────────────────────────────────────────
+
+            elif tool_name == "wandb_list_projects":
+                api_key = arguments["api_key"]
+                entity = arguments.get("entity", "me")
+                try:
+                    async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {api_key}"}) as session:
+                        async with session.get(f"https://api.wandb.ai/v1/entities/{entity}/projects", timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                projects = data.get("projects", data) if isinstance(data, dict) else data
+                                output_text = f"📊 **W&B Projects — {entity}**\n\n"
+                                if isinstance(projects, list):
+                                    for p in projects[:50]:
+                                        name = p.get("name", p) if isinstance(p, dict) else str(p)
+                                        output_text += f"  - **{name}**\n"
+                                else:
+                                    output_text += f"```json\n{json.dumps(data, indent=2)[:2000]}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ W&B API returned {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_list_runs":
+                api_key = arguments["api_key"]
+                entity = arguments.get("entity", "me")
+                project = arguments["project"]
+                limit = arguments.get("limit", 50)
+                try:
+                    async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {api_key}"}) as session:
+                        async with session.get(f"https://api.wandb.ai/v1/entities/{entity}/projects/{project}/runs", params={"limit": limit}, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                runs = data.get("runs", data) if isinstance(data, dict) else data
+                                output_text = f"📋 **W&B Runs — {project}**\n\n"
+                                if isinstance(runs, list):
+                                    for r in runs[:limit]:
+                                        name = r.get("name", r.get("id", "?")) if isinstance(r, dict) else str(r)
+                                        state = r.get("state", "?") if isinstance(r, dict) else ""
+                                        output_text += f"  - **{name}** ({state})\n"
+                                else:
+                                    output_text += f"```json\n{json.dumps(data, indent=2)[:2000]}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_run_details":
+                api_key = arguments["api_key"]
+                run_id = arguments["run_id"]
+                try:
+                    async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {api_key}"}) as session:
+                        async with session.get(f"https://api.wandb.ai/v1/runs/{run_id}", timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                output_text = f"🔍 **W&B Run Details — {run_id}**\n\n```json\n{json.dumps(data, indent=2)[:3000]}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── LangSmith Handlers ───────────────────────────────────────────────
+
+            elif tool_name == "langsmith_list_projects":
+                api_key = arguments["api_key"]
+                try:
+                    async with aiohttp.ClientSession(headers={"x-api-key": api_key}) as session:
+                        async with session.get("https://api.smith.langchain.com/api/v1/projects", timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                output_text = "🔗 **LangSmith Projects**\n\n"
+                                for p in (data if isinstance(data, list) else data.get("projects", []))[:50]:
+                                    name = p.get("name", "?") if isinstance(p, dict) else str(p)
+                                    output_text += f"  - **{name}**\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langsmith_list_runs":
+                api_key = arguments["api_key"]
+                project = arguments.get("project", "default")
+                limit = arguments.get("limit", 50)
+                try:
+                    async with aiohttp.ClientSession(headers={"x-api-key": api_key}) as session:
+                        async with session.get(f"https://api.smith.langchain.com/api/v1/runs", params={"project_name": project, "limit": limit}, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                runs = data if isinstance(data, list) else data.get("runs", [])
+                                output_text = f"📋 **LangSmith Runs — {project}**\n\n"
+                                for r in runs[:limit]:
+                                    name = r.get("name", r.get("id", "?")) if isinstance(r, dict) else str(r)
+                                    output_text += f"  - **{name}**\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langsmith_gpu_correlate":
+                api_key = arguments["api_key"]
+                project = arguments.get("project", "default")
+                days = arguments.get("days", 7)
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langsmith_service import LangSmithService, LangSmithConfig
+                    svc = LangSmithService(LangSmithConfig(api_key=api_key))
+                    correlation = await svc.correlate_runs_with_gpu_metrics(project_name=project, days=days)
+                    output_text = f"🔗💰 **GPU-Correlated LangSmith Runs — {project}**\n\n"
+                    output_text += f"```json\n{json.dumps(correlation, indent=2, default=str)[:3000]}\n```\n\n"
+                    output_text += "**suggest_action:** Use this data to identify cost-efficient GPU/provider combos for your LLM workloads."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ Correlation failed: {e}")], isError=True)
+
+            # ── MLflow Handlers ──────────────────────────────────────────────────
+
+            elif tool_name == "mlflow_list_experiments":
+                uri = arguments["tracking_uri"]
+                username = arguments.get("username")
+                password = arguments.get("password")
+                headers = {}
+                if username and password:
+                    import base64 as b64
+                    headers["Authorization"] = "Basic " + b64.b64encode(f"{username}:{password}".encode()).decode()
+                try:
+                    async with aiohttp.ClientSession(headers=headers) as session:
+                        async with session.get(f"{uri}/api/2.0/mlflow/experiments/search", timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                            if resp.status == 200:
+                                data = await resp.json()
+                                exps = data.get("experiments", [])
+                                output_text = f"🧪 **MLflow Experiments — {uri}**\n\n"
+                                for e in exps:
+                                    output_text += f"  - **{e.get('name', '?')}** (ID: {e.get('experiment_id', '?')})\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ MLflow {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "mlflow_log_run":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.mlflow_service import MLflowService, MLflowConfig
+                    config = MLflowConfig(
+                        tracking_uri=arguments["tracking_uri"],
+                        username=arguments.get("username"),
+                        password=arguments.get("password"),
+                    )
+                    svc = MLflowService(config)
+                    result = await svc.log_terradev_run(
+                        experiment_name=arguments["experiment_name"],
+                        run_name=arguments["run_name"],
+                        gpu_type=arguments.get("gpu_type", "unknown"),
+                        provider=arguments.get("provider", "unknown"),
+                        cost_per_hour=arguments.get("cost_per_hour", 0.0),
+                        duration_seconds=arguments.get("duration_seconds", 0.0),
+                        extra_metrics=arguments.get("metrics", {}),
+                    )
+                    output_text = f"✅ **MLflow Run Logged**\n\n"
+                    output_text += f"**Experiment:** {arguments['experiment_name']}\n"
+                    output_text += f"**Run:** {arguments['run_name']}\n"
+                    output_text += f"**GPU:** {arguments.get('gpu_type', 'N/A')} ({arguments.get('provider', 'N/A')})\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```\n\n"
+                    output_text += "**suggest_action:** Register the model with `mlflow_register_model`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "mlflow_register_model":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.mlflow_service import MLflowService, MLflowConfig
+                    config = MLflowConfig(
+                        tracking_uri=arguments["tracking_uri"],
+                        username=arguments.get("username"),
+                        password=arguments.get("password"),
+                    )
+                    svc = MLflowService(config)
+                    result = await svc.register_terradev_model(
+                        model_name=arguments["model_name"],
+                        run_id=arguments["run_id"],
+                        model_uri=arguments.get("model_uri", f"runs:/{arguments['run_id']}/model"),
+                        tags=arguments.get("tags", {}),
+                    )
+                    output_text = f"✅ **Model Registered: {arguments['model_name']}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```\n\n"
+                    output_text += "**suggest_action:** Deploy with `kserve_generate_yaml` or `infer_deploy`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── DVC Handlers ─────────────────────────────────────────────────────
+
+            elif tool_name == "dvc_status":
+                repo = arguments["repo_path"]
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        "dvc", "status", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=repo
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=30)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    output_text = f"📦 **DVC Status — {repo}**\n\n{output or 'No changes.'}"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ DVC not installed. Run: `pip install dvc`")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "dvc_diff":
+                repo = arguments["repo_path"]
+                cmd = ["dvc", "diff"]
+                if arguments.get("rev_a"):
+                    cmd.append(arguments["rev_a"])
+                if arguments.get("rev_b"):
+                    cmd.append(arguments["rev_b"])
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=repo
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=30)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    output_text = f"📦 **DVC Diff**\n\n{output or 'No differences.'}"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "dvc_stage_checkpoint":
+                repo = arguments["repo_path"]
+                ckpt = arguments["checkpoint_path"]
+                msg = arguments.get("message", "Stage checkpoint via Terradev")
+                remote = arguments.get("remote")
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.dvc_service import DVCService, DVCConfig
+                    svc = DVCService(DVCConfig(repo_path=repo))
+                    result = await svc.stage_from_checkpoint(checkpoint_path=ckpt, commit_message=msg, remote=remote)
+                    output_text = f"✅ **Checkpoint Staged**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```\n\n"
+                    output_text += "**suggest_action:** View changes with `dvc_diff` or push to remote with `dvc_push`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "dvc_push":
+                repo = arguments["repo_path"]
+                cmd = ["dvc", "push"]
+                if arguments.get("remote"):
+                    cmd.extend(["-r", arguments["remote"]])
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=repo
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=300)
+                    output = stdout.decode() if result.returncode == 0 else stderr.decode()
+                    output_text = f"📤 **DVC Push**\n\n{output}"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)], isError=result.returncode != 0)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── KServe Handlers ──────────────────────────────────────────────────
+
+            elif tool_name == "kserve_generate_yaml":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.kserve_service import KServeService, KServeConfig
+                    svc = KServeService(KServeConfig(namespace=arguments.get("namespace", "default")))
+                    yaml_str = await svc.generate_inferenceservice_yaml(
+                        model_name=arguments["model_name"],
+                        model_uri=arguments["model_uri"],
+                        gpu_type=arguments["gpu_type"],
+                        gpu_count=arguments.get("gpu_count", 1),
+                        namespace=arguments.get("namespace", "default"),
+                        runtime=arguments.get("runtime", "vllm"),
+                        min_replicas=arguments.get("min_replicas", 1),
+                        max_replicas=arguments.get("max_replicas", 3),
+                    )
+                    output_text = f"☸️ **KServe InferenceService YAML — {arguments['model_name']}**\n\n"
+                    output_text += f"```yaml\n{yaml_str}\n```\n\n"
+                    output_text += "**suggest_action:** Apply with `kubectl apply -f <file>.yaml` or deploy to cluster with `k8s_create`."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "kserve_list":
+                ns = arguments.get("namespace", "default")
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        "kubectl", "get", "inferenceservices", "-n", ns, "-o", "json",
+                        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
+                    if result.returncode == 0:
+                        data = json.loads(stdout.decode())
+                        items = data.get("items", [])
+                        output_text = f"☸️ **KServe InferenceServices — {ns}**\n\n"
+                        if items:
+                            for item in items:
+                                name = item.get("metadata", {}).get("name", "?")
+                                ready = "✅" if any(c.get("status") == "True" for c in item.get("status", {}).get("conditions", [])) else "⏳"
+                                url = item.get("status", {}).get("url", "N/A")
+                                output_text += f"  - {ready} **{name}** → {url}\n"
+                        else:
+                            output_text += "No InferenceServices found."
                         return CallToolResult(content=[TextContent(type="text", text=output_text)])
                     else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+                        return CallToolResult(content=[TextContent(type="text", text=f"❌ kubectl failed: {stderr.decode()}")], isError=True)
+                except FileNotFoundError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ kubectl not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
 
-    elif tool_name == "hf_list_datasets":
-        try:
-            api_key = arguments["api_key"]
-            params = {"limit": arguments.get("limit", 20)}
-            if arguments.get("author"):
-                params["author"] = arguments["author"]
-            if arguments.get("search"):
-                params["search"] = arguments["search"]
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    "https://huggingface.co/api/datasets",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    params=params,
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status == 200:
-                        datasets = await resp.json()
-                        output_text = f"🤗 **HuggingFace Datasets** ({len(datasets)} results)\n\n"
-                        for d in datasets[:int(params["limit"])]:
-                            downloads = d.get("downloads", 0)
-                            output_text += f"- **{d['id']}** — ⬇️ {downloads:,}\n"
+            elif tool_name == "kserve_status":
+                name = arguments["name"]
+                ns = arguments.get("namespace", "default")
+                try:
+                    result = await asyncio.create_subprocess_exec(
+                        "kubectl", "get", "inferenceservice", name, "-n", ns, "-o", "json",
+                        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+                    )
+                    stdout, stderr = await asyncio.wait_for(result.communicate(), timeout=15)
+                    if result.returncode == 0:
+                        data = json.loads(stdout.decode())
+                        status = data.get("status", {})
+                        conditions = status.get("conditions", [])
+                        url = status.get("url", "N/A")
+                        output_text = f"☸️ **KServe Status — {name}**\n\n"
+                        output_text += f"**URL:** {url}\n\n**Conditions:**\n"
+                        for c in conditions:
+                            icon = "✅" if c.get("status") == "True" else "❌"
+                            output_text += f"  - {icon} **{c.get('type')}**: {c.get('message', '')}\n"
                         return CallToolResult(content=[TextContent(type="text", text=output_text)])
                     else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+                        return CallToolResult(content=[TextContent(type="text", text=f"❌ {stderr.decode()}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
 
-    elif tool_name == "hf_model_info":
-        try:
-            api_key = arguments["api_key"]
-            model_id = arguments["model_id"]
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    f"https://huggingface.co/api/models/{model_id}",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status == 200:
-                        info = await resp.json()
-                        output_text = f"🤗 **Model: {model_id}**\n\n"
-                        output_text += f"**Pipeline:** {info.get('pipeline_tag', 'N/A')}\n"
-                        output_text += f"**Library:** {info.get('library_name', 'N/A')}\n"
-                        output_text += f"**Downloads:** {info.get('downloads', 0):,}\n"
-                        output_text += f"**Likes:** {info.get('likes', 0)}\n"
-                        output_text += f"**License:** {info.get('cardData', {}).get('license', 'N/A') if isinstance(info.get('cardData'), dict) else 'N/A'}\n"
-                        output_text += f"**Tags:** {', '.join(info.get('tags', [])[:15])}\n"
-                        siblings = info.get("siblings", [])
-                        total_size = sum(s.get("size", 0) for s in siblings if isinstance(s, dict))
-                        if total_size > 0:
-                            output_text += f"**Total Size:** {total_size / 1e9:.2f} GB\n"
-                        safetensors = info.get("safetensors", {})
-                        if safetensors and isinstance(safetensors, dict):
-                            params = safetensors.get("total", 0)
-                            if params:
-                                output_text += f"**Parameters:** {params / 1e9:.2f}B\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    elif resp.status == 404:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ Model not found: {model_id}")], isError=True)
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+            # ── Egress Optimizer Handlers ────────────────────────────────────────
 
-    elif tool_name == "hf_create_endpoint":
-        try:
-            api_key = arguments["api_key"]
-            payload = {
-                "name": arguments["endpoint_name"],
-                "model": {"repository": arguments["model_id"]},
-                "compute": {
-                    "instanceType": arguments["instance_type"],
-                    "instanceSize": arguments.get("instance_size", "x1"),
-                    "scaling": {
-                        "minReplicas": arguments.get("min_replicas", 0),
-                        "maxReplicas": arguments.get("max_replicas", 1),
+            elif tool_name == "egress_cheapest_route":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.egress_optimizer import EgressOptimizer
+                    optimizer = EgressOptimizer()
+                    src = f"{arguments['source_provider']}:{arguments['source_region']}"
+                    dst = f"{arguments['dest_provider']}:{arguments['dest_region']}"
+                    size_gb = arguments["size_gb"]
+                    route = optimizer.find_cheapest_route(src, dst, size_gb)
+                    output_text = f"🌐 **Cheapest Egress Route**\n\n"
+                    output_text += f"**From:** {src}\n**To:** {dst}\n**Size:** {size_gb}GB\n\n"
+                    output_text += f"```json\n{json.dumps(route, indent=2, default=str)[:2000]}\n```\n\n"
+                    output_text += "**suggest_action:** Use `stage` or `egress_optimize_staging` to execute the transfer."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "egress_optimize_staging":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.egress_optimizer import EgressOptimizer
+                    optimizer = EgressOptimizer()
+                    source_uri = arguments["source_uri"]
+                    targets = arguments["target_regions"]
+                    size_gb = arguments["size_gb"]
+                    plan = optimizer.optimize_transfer_plan(source_uri, targets, size_gb)
+                    output_text = f"🌐 **Optimized Staging Plan**\n\n"
+                    output_text += f"**Source:** {source_uri}\n**Targets:** {', '.join(targets)}\n**Size:** {size_gb}GB\n\n"
+                    output_text += f"```json\n{json.dumps(plan, indent=2, default=str)[:2000]}\n```\n\n"
+                    output_text += "**suggest_action:** Execute with `stage` tool."
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: HuggingFace Hub Handlers ────────────────────────────────
+
+            elif tool_name == "hf_list_models":
+                try:
+                    api_key = arguments["api_key"]
+                    params = {"limit": arguments.get("limit", 20)}
+                    if arguments.get("author"):
+                        params["author"] = arguments["author"]
+                    if arguments.get("search"):
+                        params["search"] = arguments["search"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            "https://huggingface.co/api/models",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            params=params,
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status == 200:
+                                models = await resp.json()
+                                output_text = f"🤗 **HuggingFace Models** ({len(models)} results)\n\n"
+                                for m in models[:int(params["limit"])]:
+                                    downloads = m.get("downloads", 0)
+                                    likes = m.get("likes", 0)
+                                    pipeline = m.get("pipeline_tag", "N/A")
+                                    output_text += f"- **{m['modelId']}** — ⬇️ {downloads:,} | ❤️ {likes} | 🏷️ {pipeline}\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_list_datasets":
+                try:
+                    api_key = arguments["api_key"]
+                    params = {"limit": arguments.get("limit", 20)}
+                    if arguments.get("author"):
+                        params["author"] = arguments["author"]
+                    if arguments.get("search"):
+                        params["search"] = arguments["search"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            "https://huggingface.co/api/datasets",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            params=params,
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status == 200:
+                                datasets = await resp.json()
+                                output_text = f"🤗 **HuggingFace Datasets** ({len(datasets)} results)\n\n"
+                                for d in datasets[:int(params["limit"])]:
+                                    downloads = d.get("downloads", 0)
+                                    output_text += f"- **{d['id']}** — ⬇️ {downloads:,}\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_model_info":
+                try:
+                    api_key = arguments["api_key"]
+                    model_id = arguments["model_id"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"https://huggingface.co/api/models/{model_id}",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status == 200:
+                                info = await resp.json()
+                                output_text = f"🤗 **Model: {model_id}**\n\n"
+                                output_text += f"**Pipeline:** {info.get('pipeline_tag', 'N/A')}\n"
+                                output_text += f"**Library:** {info.get('library_name', 'N/A')}\n"
+                                output_text += f"**Downloads:** {info.get('downloads', 0):,}\n"
+                                output_text += f"**Likes:** {info.get('likes', 0)}\n"
+                                output_text += f"**License:** {info.get('cardData', {}).get('license', 'N/A') if isinstance(info.get('cardData'), dict) else 'N/A'}\n"
+                                output_text += f"**Tags:** {', '.join(info.get('tags', [])[:15])}\n"
+                                siblings = info.get("siblings", [])
+                                total_size = sum(s.get("size", 0) for s in siblings if isinstance(s, dict))
+                                if total_size > 0:
+                                    output_text += f"**Total Size:** {total_size / 1e9:.2f} GB\n"
+                                safetensors = info.get("safetensors", {})
+                                if safetensors and isinstance(safetensors, dict):
+                                    params = safetensors.get("total", 0)
+                                    if params:
+                                        output_text += f"**Parameters:** {params / 1e9:.2f}B\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            elif resp.status == 404:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ Model not found: {model_id}")], isError=True)
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_create_endpoint":
+                try:
+                    api_key = arguments["api_key"]
+                    payload = {
+                        "name": arguments["endpoint_name"],
+                        "model": {"repository": arguments["model_id"]},
+                        "compute": {
+                            "instanceType": arguments["instance_type"],
+                            "instanceSize": arguments.get("instance_size", "x1"),
+                            "scaling": {
+                                "minReplicas": arguments.get("min_replicas", 0),
+                                "maxReplicas": arguments.get("max_replicas", 1),
+                            }
+                        },
+                        "region": arguments.get("region", "us-east-1"),
+                        "type": "protected",
                     }
-                },
-                "region": arguments.get("region", "us-east-1"),
-                "type": "protected",
-            }
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    "https://api.endpoints.huggingface.cloud/v2/endpoint",
-                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                    json=payload,
-                    timeout=aiohttp.ClientTimeout(total=60)
-                ) as resp:
-                    body = await resp.json(content_type=None)
-                    if resp.status in (200, 201, 202):
-                        output_text = f"✅ **HF Endpoint Created: {arguments['endpoint_name']}**\n\n"
-                        output_text += f"**Model:** {arguments['model_id']}\n"
-                        output_text += f"**Instance:** {arguments['instance_type']}\n"
-                        output_text += f"**Region:** {arguments.get('region', 'us-east-1')}\n"
-                        output_text += f"**Status:** {body.get('status', {}).get('state', 'pending')}\n"
-                        if body.get("status", {}).get("url"):
-                            output_text += f"**URL:** {body['status']['url']}\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(
+                            "https://api.endpoints.huggingface.cloud/v2/endpoint",
+                            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                            json=payload,
+                            timeout=aiohttp.ClientTimeout(total=60)
+                        ) as resp:
+                            body = await resp.json(content_type=None)
+                            if resp.status in (200, 201, 202):
+                                output_text = f"✅ **HF Endpoint Created: {arguments['endpoint_name']}**\n\n"
+                                output_text += f"**Model:** {arguments['model_id']}\n"
+                                output_text += f"**Instance:** {arguments['instance_type']}\n"
+                                output_text += f"**Region:** {arguments.get('region', 'us-east-1')}\n"
+                                output_text += f"**Status:** {body.get('status', {}).get('state', 'pending')}\n"
+                                if body.get("status", {}).get("url"):
+                                    output_text += f"**URL:** {body['status']['url']}\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {json.dumps(body, default=str)[:800]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_list_endpoints":
+                try:
+                    api_key = arguments["api_key"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            "https://api.endpoints.huggingface.cloud/v2/endpoint",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status == 200:
+                                endpoints = await resp.json(content_type=None)
+                                items = endpoints if isinstance(endpoints, list) else endpoints.get("items", [])
+                                output_text = f"🤗 **HF Inference Endpoints** ({len(items)})\n\n"
+                                for ep in items:
+                                    name = ep.get("name", "?")
+                                    state = ep.get("status", {}).get("state", "unknown")
+                                    url = ep.get("status", {}).get("url", "N/A")
+                                    model = ep.get("model", {}).get("repository", "?")
+                                    icon = "✅" if state == "running" else "⏳" if state in ("pending", "initializing", "updating") else "🔴"
+                                    output_text += f"- {icon} **{name}** — {model} | {state} | {url}\n"
+                                if not items:
+                                    output_text += "No endpoints found.\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_endpoint_info":
+                try:
+                    api_key = arguments["api_key"]
+                    ep_name = arguments["endpoint_name"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            f"https://api.endpoints.huggingface.cloud/v2/endpoint/{ep_name}",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status == 200:
+                                ep = await resp.json(content_type=None)
+                                output_text = f"🤗 **Endpoint: {ep_name}**\n\n"
+                                output_text += f"**Model:** {ep.get('model', {}).get('repository', '?')}\n"
+                                output_text += f"**State:** {ep.get('status', {}).get('state', 'unknown')}\n"
+                                output_text += f"**URL:** {ep.get('status', {}).get('url', 'N/A')}\n"
+                                compute = ep.get("compute", {})
+                                output_text += f"**Instance:** {compute.get('instanceType', '?')} ({compute.get('instanceSize', '?')})\n"
+                                scaling = compute.get("scaling", {})
+                                output_text += f"**Scaling:** {scaling.get('minReplicas', 0)} – {scaling.get('maxReplicas', 1)}\n"
+                                output_text += f"**Region:** {ep.get('region', '?')}\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_delete_endpoint":
+                try:
+                    api_key = arguments["api_key"]
+                    ep_name = arguments["endpoint_name"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.delete(
+                            f"https://api.endpoints.huggingface.cloud/v2/endpoint/{ep_name}",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status in (200, 202, 204):
+                                return CallToolResult(content=[TextContent(type="text", text=f"✅ **Endpoint deleted: {ep_name}**")])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_endpoint_infer":
+                try:
+                    api_key = arguments["api_key"]
+                    ep_name = arguments["endpoint_name"]
+                    payload = {"inputs": arguments["inputs"]}
+                    if arguments.get("parameters"):
+                        payload["parameters"] = arguments["parameters"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(
+                            f"https://api.endpoints.huggingface.cloud/v2/endpoint/{ep_name}/inference",
+                            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                            json=payload,
+                            timeout=aiohttp.ClientTimeout(total=120)
+                        ) as resp:
+                            body = await resp.json(content_type=None)
+                            if resp.status == 200:
+                                output_text = f"🤗 **Inference Result — {ep_name}**\n\n"
+                                output_text += f"```json\n{json.dumps(body, indent=2, default=str)[:3000]}\n```"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ HF Inference {resp.status}: {json.dumps(body, default=str)[:800]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: HF Smart Templates Handlers ──────────────────────────────
+
+            elif tool_name == "hf_smart_template":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.hf_smart_templates import HFSmartTemplates
+                    templates = HFSmartTemplates()
+                    model_id = arguments["model_id"]
+                    template_type = arguments.get("template_type", "auto")
+                    result = await templates.generate_template(model_id, template_type=template_type)
+                    output_text = f"🧠 **Smart Template — {model_id}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found. Install: pip install terradev-cli")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_hardware_recommend":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.hf_smart_templates import HFSmartTemplates
+                    templates = HFSmartTemplates()
+                    model_id = arguments["model_id"]
+                    budget = arguments.get("budget_constraint")
+                    result = await templates.recommend_hardware(model_id, budget_constraint=budget)
+                    output_text = f"🖥️ **Hardware Recommendation — {model_id}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "hf_hardware_compare":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.hf_smart_templates import HFSmartTemplates
+                    templates = HFSmartTemplates()
+                    model_id = arguments["model_id"]
+                    result = await templates.compare_hardware(model_id)
+                    output_text = f"📊 **Hardware Comparison — {model_id}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: LangChain / LangGraph / LangSmith Handlers ───────────────
+
+            elif tool_name == "langchain_create_workflow":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langchain_service import LangChainService
+                    svc = LangChainService(api_key=arguments["api_key"])
+                    config = arguments["workflow_config"]
+                    langsmith_key = arguments.get("langsmith_api_key")
+                    result = await svc.create_workflow(config, langsmith_api_key=langsmith_key)
+                    output_text = f"🔗 **LangChain Workflow Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langchain_create_sglang_pipeline":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langchain_service import LangChainService
+                    svc = LangChainService(api_key=arguments["api_key"])
+                    config = arguments["pipeline_config"]
+                    result = await svc.create_sglang_pipeline(config)
+                    output_text = f"🔗 **SGLang Pipeline Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langsmith_create_project":
+                try:
+                    api_key = arguments["api_key"]
+                    payload = {"name": arguments["name"]}
+                    if arguments.get("description"):
+                        payload["description"] = arguments["description"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(
+                            "https://api.smith.langchain.com/api/v1/sessions",
+                            headers={"x-api-key": api_key, "Content-Type": "application/json"},
+                            json=payload,
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            body = await resp.json(content_type=None)
+                            if resp.status in (200, 201):
+                                output_text = f"✅ **LangSmith Project Created: {arguments['name']}**\n\n"
+                                output_text += f"**ID:** {body.get('id', 'N/A')}\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {json.dumps(body, default=str)[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langsmith_get_workspaces":
+                try:
+                    api_key = arguments["api_key"]
+                    async with aiohttp.ClientSession() as session:
+                        async with session.get(
+                            "https://api.smith.langchain.com/api/v1/workspaces",
+                            headers={"x-api-key": api_key},
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status == 200:
+                                workspaces = await resp.json(content_type=None)
+                                items = workspaces if isinstance(workspaces, list) else workspaces.get("workspaces", [workspaces])
+                                output_text = f"🔗 **LangSmith Workspaces** ({len(items)})\n\n"
+                                for w in items:
+                                    name = w.get("display_name", w.get("name", w.get("id", "?")))
+                                    output_text += f"- **{name}** (ID: {w.get('id', '?')})\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langsmith_create_trace":
+                try:
+                    api_key = arguments["api_key"]
+                    run_id = arguments["run_id"]
+                    trace_data = arguments["trace_data"]
+                    trace_data["id"] = run_id
+                    async with aiohttp.ClientSession() as session:
+                        async with session.post(
+                            "https://api.smith.langchain.com/api/v1/runs",
+                            headers={"x-api-key": api_key, "Content-Type": "application/json"},
+                            json=trace_data,
+                            timeout=aiohttp.ClientTimeout(total=30)
+                        ) as resp:
+                            if resp.status in (200, 201, 202):
+                                output_text = f"✅ **Trace Created: {run_id}**\n"
+                                return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                            else:
+                                body = await resp.text()
+                                return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {body[:500]}")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langgraph_create_workflow":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langgraph_service import LangGraphService
+                    svc = LangGraphService(api_key=arguments["api_key"])
+                    config = arguments["graph_config"]
+                    langsmith_key = arguments.get("langsmith_api_key")
+                    result = await svc.create_workflow(config, langsmith_api_key=langsmith_key)
+                    output_text = f"🕸️ **LangGraph Workflow Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langgraph_orchestrator_worker":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langgraph_service import LangGraphService
+                    svc = LangGraphService(api_key=arguments["api_key"])
+                    config = arguments["workflow_config"]
+                    result = await svc.create_orchestrator_worker(config)
+                    output_text = f"🕸️ **Orchestrator-Worker Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langgraph_evaluation_workflow":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langgraph_service import LangGraphService
+                    svc = LangGraphService(api_key=arguments["api_key"])
+                    config = arguments["evaluation_config"]
+                    result = await svc.create_evaluation_workflow(config)
+                    output_text = f"🕸️ **Evaluation Workflow Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "langgraph_workflow_status":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.langgraph_service import LangGraphService
+                    svc = LangGraphService(api_key=arguments["api_key"])
+                    wf_id = arguments["workflow_id"]
+                    result = await svc.get_workflow_status(wf_id)
+                    output_text = f"🕸️ **Workflow Status — {wf_id}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: W&B Enhanced Handlers ─────────────────────────────────────
+
+            elif tool_name == "wandb_create_dashboard":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    config = arguments["dashboard_config"]
+                    result = await svc.create_dashboard(config)
+                    output_text = f"📊 **W&B Dashboard Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_create_terradev_dashboard":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    project = arguments.get("project", "terradev")
+                    # Parallel: create dashboard + alerts simultaneously
+                    dashboard_coro = svc.create_terradev_dashboard(project)
+                    alerts_coro = svc.create_terradev_alerts()
+                    dashboard_result, alerts_result = await asyncio.gather(dashboard_coro, alerts_coro, return_exceptions=True)
+                    output_text = f"📊 **Terradev Dashboard — {project}**\n\n"
+                    if not isinstance(dashboard_result, Exception):
+                        output_text += f"**Dashboard:** ✅ Created\n```json\n{json.dumps(dashboard_result, indent=2, default=str)[:2000]}\n```\n\n"
                     else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {json.dumps(body, default=str)[:800]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "hf_list_endpoints":
-        try:
-            api_key = arguments["api_key"]
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    "https://api.endpoints.huggingface.cloud/v2/endpoint",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status == 200:
-                        endpoints = await resp.json(content_type=None)
-                        items = endpoints if isinstance(endpoints, list) else endpoints.get("items", [])
-                        output_text = f"🤗 **HF Inference Endpoints** ({len(items)})\n\n"
-                        for ep in items:
-                            name = ep.get("name", "?")
-                            state = ep.get("status", {}).get("state", "unknown")
-                            url = ep.get("status", {}).get("url", "N/A")
-                            model = ep.get("model", {}).get("repository", "?")
-                            icon = "✅" if state == "running" else "⏳" if state in ("pending", "initializing", "updating") else "🔴"
-                            output_text += f"- {icon} **{name}** — {model} | {state} | {url}\n"
-                        if not items:
-                            output_text += "No endpoints found.\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                        output_text += f"**Dashboard:** ❌ {dashboard_result}\n\n"
+                    if not isinstance(alerts_result, Exception):
+                        output_text += f"**Alerts:** ✅ Configured\n```json\n{json.dumps(alerts_result, indent=2, default=str)[:1000]}\n```"
                     else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+                        output_text += f"**Alerts:** ❌ {alerts_result}"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
 
-    elif tool_name == "hf_endpoint_info":
-        try:
-            api_key = arguments["api_key"]
-            ep_name = arguments["endpoint_name"]
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    f"https://api.endpoints.huggingface.cloud/v2/endpoint/{ep_name}",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status == 200:
-                        ep = await resp.json(content_type=None)
-                        output_text = f"🤗 **Endpoint: {ep_name}**\n\n"
-                        output_text += f"**Model:** {ep.get('model', {}).get('repository', '?')}\n"
-                        output_text += f"**State:** {ep.get('status', {}).get('state', 'unknown')}\n"
-                        output_text += f"**URL:** {ep.get('status', {}).get('url', 'N/A')}\n"
-                        compute = ep.get("compute", {})
-                        output_text += f"**Instance:** {compute.get('instanceType', '?')} ({compute.get('instanceSize', '?')})\n"
-                        scaling = compute.get("scaling", {})
-                        output_text += f"**Scaling:** {scaling.get('minReplicas', 0)} – {scaling.get('maxReplicas', 1)}\n"
-                        output_text += f"**Region:** {ep.get('region', '?')}\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
+            elif tool_name == "wandb_create_report":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    config = arguments["report_config"]
+                    result = await svc.create_report(config)
+                    output_text = f"📝 **W&B Report Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_create_terradev_report":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    metrics = arguments.get("metrics_data", {})
+                    result = await svc.create_terradev_report(metrics)
+                    output_text = f"📝 **Terradev Report Generated**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_setup_alerts":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    config = arguments["alert_config"]
+                    result = await svc.setup_alerts(config)
+                    output_text = f"🔔 **W&B Alerts Configured**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_create_terradev_alerts":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    result = await svc.create_terradev_alerts()
+                    output_text = f"🔔 **Terradev Alerts Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "wandb_dashboard_status":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
+                    svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
+                    result = await svc.dashboard_status()
+                    output_text = f"📊 **W&B Monitoring Overview**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: Data Governance Handlers ──────────────────────────────────
+
+            elif tool_name == "governance_request_consent":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.data_governance import DataGovernance
+                    gov = DataGovernance()
+                    result = await gov.request_consent(
+                        user_id=arguments["user_id"],
+                        consent_type=arguments["consent_type"],
+                        dataset_name=arguments["dataset_name"],
+                        purpose=arguments["purpose"],
+                        source_location=arguments.get("source_location"),
+                        target_location=arguments.get("target_location"),
+                    )
+                    output_text = f"📋 **Consent Request Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "governance_record_consent":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.data_governance import DataGovernance
+                    gov = DataGovernance()
+                    result = await gov.record_consent(
+                        request_id=arguments["request_id"],
+                        user_id=arguments["user_id"],
+                        granted=arguments["granted"],
+                        conditions=arguments.get("conditions"),
+                    )
+                    icon = "✅" if arguments["granted"] else "❌"
+                    output_text = f"{icon} **Consent {'Granted' if arguments['granted'] else 'Denied'}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "governance_evaluate_opa":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.data_governance import DataGovernance
+                    gov = DataGovernance()
+                    result = await gov.evaluate_opa(
+                        user_id=arguments["user_id"],
+                        dataset_name=arguments["dataset_name"],
+                        action=arguments["action"],
+                        target_location=arguments.get("target_location"),
+                    )
+                    allowed = result.get("allowed", result.get("result", {}).get("allow", False))
+                    icon = "✅" if allowed else "🚫"
+                    output_text = f"{icon} **OPA Policy Evaluation**\n\n"
+                    output_text += f"**Action:** {arguments['action']} on {arguments['dataset_name']}\n"
+                    output_text += f"**Decision:** {'ALLOWED' if allowed else 'DENIED'}\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "governance_move_data":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.data_governance import DataGovernance
+                    gov = DataGovernance()
+                    result = await gov.move_data(
+                        user_id=arguments["user_id"],
+                        consent_request_id=arguments["consent_request_id"],
+                        dataset_name=arguments["dataset_name"],
+                        source_location=arguments["source_location"],
+                        target_location=arguments["target_location"],
+                    )
+                    output_text = f"📦 **Data Move — {arguments['dataset_name']}**\n\n"
+                    output_text += f"**From:** {arguments['source_location']}\n"
+                    output_text += f"**To:** {arguments['target_location']}\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "governance_movement_history":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.data_governance import DataGovernance
+                    gov = DataGovernance()
+                    result = await gov.movement_history(
+                        user_id=arguments.get("user_id"),
+                        dataset_name=arguments.get("dataset_name"),
+                        limit=arguments.get("limit", 50),
+                    )
+                    output_text = f"📜 **Data Movement History**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "governance_compliance_report":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.data_governance import DataGovernance
+                    gov = DataGovernance()
+                    # Parallel: gather consent stats + movement history + policy evaluations
+                    report = await gov.compliance_report(
+                        start_date=arguments["start_date"],
+                        end_date=arguments["end_date"],
+                    )
+                    output_text = f"📋 **Compliance Report**\n\n"
+                    output_text += f"**Period:** {arguments['start_date']} → {arguments['end_date']}\n\n"
+                    output_text += f"```json\n{json.dumps(report, indent=2, default=str)[:5000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: Cost Optimizer Deep Handlers ──────────────────────────────
+
+            elif tool_name == "cost_analyze":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.cost_optimizer import CostOptimizer
+                    optimizer = CostOptimizer()
+                    days = arguments.get("days", 30)
+                    result = await optimizer.analyze(days=days)
+                    output_text = f"💰 **Cost Analysis — Last {days} Days**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "cost_optimize_recommend":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.cost_optimizer import CostOptimizer
+                    optimizer = CostOptimizer()
+                    result = await optimizer.recommend(
+                        target_savings=arguments.get("target_savings"),
+                        constraints=arguments.get("constraints"),
+                    )
+                    output_text = f"💡 **Cost Optimization Recommendations**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "cost_simulate":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.cost_optimizer import CostOptimizer
+                    optimizer = CostOptimizer()
+                    result = await optimizer.simulate(
+                        scenario=arguments["scenario"],
+                        compare_with=arguments.get("compare_with"),
+                    )
+                    output_text = f"🔮 **Cost Simulation**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "cost_budget_optimize":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.cost_optimizer import CostOptimizer
+                    optimizer = CostOptimizer()
+                    result = await optimizer.budget_optimize(
+                        budget=arguments["budget"],
+                        gpu_type=arguments.get("gpu_type"),
+                        gpu_count=arguments.get("gpu_count", 1),
+                        hours=arguments.get("hours", 1.0),
+                        allow_spot=arguments.get("allow_spot", True),
+                    )
+                    output_text = f"💰 **Budget Optimization — ${arguments['budget']}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: Price Intelligence Extended Handlers ──────────────────────
+
+            elif tool_name == "price_trends":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.price_intelligence import PriceIntelligence
+                    intel = PriceIntelligence()
+                    gpu_type = arguments["gpu_type"]
+                    hours = arguments.get("hours", 24)
+                    result = await intel.get_trends(gpu_type=gpu_type, hours=hours)
+                    output_text = f"📈 **Price Trends — {gpu_type} (last {hours}h)**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "price_budget_optimize":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.price_intelligence import PriceIntelligence
+                    intel = PriceIntelligence()
+                    result = await intel.budget_optimize(
+                        budget=arguments["budget"],
+                        gpu_type=arguments["gpu_type"],
+                        gpu_count=arguments.get("gpu_count", 1),
+                        hours=arguments.get("hours", 1.0),
+                    )
+                    output_text = f"💰 **Price Budget Optimization**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "price_spot_risk":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.price_intelligence import PriceIntelligence
+                    intel = PriceIntelligence()
+                    result = await intel.spot_risk(
+                        gpu_type=arguments["gpu_type"],
+                        provider=arguments.get("provider", "all"),
+                    )
+                    output_text = f"⚠️ **Spot Risk Assessment — {arguments['gpu_type']}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: Training Extended Handlers ────────────────────────────────
+
+            elif tool_name == "training_config_generate":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.training_orchestrator import TrainingOrchestrator
+                    orch = TrainingOrchestrator()
+                    result = await orch.generate_config(
+                        name=arguments["name"],
+                        script=arguments["script"],
+                        framework=arguments.get("framework", "torchrun"),
+                        nodes=arguments.get("nodes"),
+                        gpus_per_node=arguments.get("gpus_per_node", 8),
+                        from_provision=arguments.get("from_provision"),
+                        deepspeed_config=arguments.get("deepspeed_config"),
+                        script_args=arguments.get("script_args"),
+                    )
+                    output_text = f"⚙️ **Training Config — {arguments['name']}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "training_launch_distributed":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.training_orchestrator import TrainingOrchestrator
+                    orch = TrainingOrchestrator()
+                    skip_preflight = arguments.get("skip_preflight", False)
+                    # Parallel: preflight + config generation (if not skipping)
+                    if not skip_preflight and (arguments.get("nodes") or arguments.get("from_provision")):
+                        from terradev_cli.core.preflight_validator import PreflightValidator
+                        validator = PreflightValidator()
+                        config_coro = orch.generate_config(
+                            name=arguments["name"], script=arguments["script"],
+                            framework=arguments.get("framework", "torchrun"),
+                            nodes=arguments.get("nodes"), gpus_per_node=arguments.get("gpus_per_node", 8),
+                            from_provision=arguments.get("from_provision"),
+                        )
+                        preflight_coro = validator.validate(
+                            nodes=arguments.get("nodes"), from_provision=arguments.get("from_provision"),
+                        )
+                        config_result, preflight_result = await asyncio.gather(config_coro, preflight_coro, return_exceptions=True)
+                        output_text = f"🚀 **Distributed Training Launch — {arguments['name']}**\n\n"
+                        if isinstance(preflight_result, Exception):
+                            output_text += f"**Preflight:** ⚠️ {preflight_result}\n"
+                        else:
+                            passed = preflight_result.get("passed", True) if isinstance(preflight_result, dict) else True
+                            output_text += f"**Preflight:** {'✅ Passed' if passed else '⚠️ Warnings'}\n"
+                        if isinstance(config_result, Exception):
+                            output_text += f"**Config:** ❌ {config_result}\n"
+                        else:
+                            output_text += f"**Config:** ✅ Generated\n"
+                            output_text += f"```json\n{json.dumps(config_result, indent=2, default=str)[:3000]}\n```"
                     else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+                        result = await orch.launch_distributed(
+                            name=arguments["name"], script=arguments["script"],
+                            framework=arguments.get("framework", "torchrun"),
+                            nodes=arguments.get("nodes"), gpus_per_node=arguments.get("gpus_per_node", 8),
+                            from_provision=arguments.get("from_provision"),
+                        )
+                        output_text = f"🚀 **Distributed Training Launched — {arguments['name']}**\n\n"
+                        output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
 
-    elif tool_name == "hf_delete_endpoint":
-        try:
-            api_key = arguments["api_key"]
-            ep_name = arguments["endpoint_name"]
-            async with aiohttp.ClientSession() as session:
-                async with session.delete(
-                    f"https://api.endpoints.huggingface.cloud/v2/endpoint/{ep_name}",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status in (200, 202, 204):
-                        return CallToolResult(content=[TextContent(type="text", text=f"✅ **Endpoint deleted: {ep_name}**")])
+            elif tool_name == "train_snapshot":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.training_monitor import TrainingMonitor
+                    monitor = TrainingMonitor()
+                    job_id = arguments["job_id"]
+                    cost_rate = arguments.get("cost_rate", 2.0)
+                    result = await monitor.snapshot(job_id=job_id, cost_rate=cost_rate)
+                    output_text = f"📊 **Training Snapshot — {job_id}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:5000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "train_detect_stragglers":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.training_monitor import TrainingMonitor
+                    monitor = TrainingMonitor()
+                    job_id = arguments["job_id"]
+                    threshold = arguments.get("threshold", 0.7)
+                    result = await monitor.detect_stragglers(job_id=job_id, threshold=threshold)
+                    stragglers = result.get("stragglers", []) if isinstance(result, dict) else []
+                    output_text = f"🐢 **Straggler Detection — {job_id}**\n\n"
+                    if stragglers:
+                        output_text += f"⚠️ **{len(stragglers)} straggler(s) detected!**\n\n"
                     else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF API {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+                        output_text += "✅ **No stragglers detected.**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
 
-    elif tool_name == "hf_endpoint_infer":
-        try:
-            api_key = arguments["api_key"]
-            ep_name = arguments["endpoint_name"]
-            payload = {"inputs": arguments["inputs"]}
-            if arguments.get("parameters"):
-                payload["parameters"] = arguments["parameters"]
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    f"https://api.endpoints.huggingface.cloud/v2/endpoint/{ep_name}/inference",
-                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                    json=payload,
-                    timeout=aiohttp.ClientTimeout(total=120)
-                ) as resp:
-                    body = await resp.json(content_type=None)
-                    if resp.status == 200:
-                        output_text = f"🤗 **Inference Result — {ep_name}**\n\n"
-                        output_text += f"```json\n{json.dumps(body, indent=2, default=str)[:3000]}\n```"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
+            # ── v5.0.0: Preflight Extended Handlers ───────────────────────────────
+
+            elif tool_name == "preflight_report":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.preflight_validator import PreflightValidator
+                    validator = PreflightValidator()
+                    result = await validator.full_report(
+                        nodes=arguments.get("nodes"),
+                        from_provision=arguments.get("from_provision"),
+                        checks=arguments.get("checks"),
+                    )
+                    output_text = f"🔍 **Preflight Report**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:5000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "preflight_gpu_check":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.preflight_validator import PreflightValidator
+                    validator = PreflightValidator()
+                    result = await validator.gpu_check(
+                        nodes=arguments.get("nodes"),
+                        from_provision=arguments.get("from_provision"),
+                    )
+                    output_text = f"🖥️ **GPU Preflight Check**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "preflight_network_check":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.core.preflight_validator import PreflightValidator
+                    validator = PreflightValidator()
+                    result = await validator.network_check(
+                        nodes=arguments.get("nodes"),
+                        from_provision=arguments.get("from_provision"),
+                    )
+                    output_text = f"🌐 **Network Preflight Check**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.0.0: Kubernetes Enhanced Handlers ──────────────────────────────
+
+            elif tool_name == "k8s_gpu_operator_install":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
+                    svc = EnhancedKubernetesService()
+                    cluster = arguments["cluster_name"]
+                    ns = arguments.get("namespace", "gpu-operator")
+                    driver_ver = arguments.get("driver_version")
+                    result = await svc.install_gpu_operator(cluster_name=cluster, namespace=ns, driver_version=driver_ver)
+                    output_text = f"🖥️ **GPU Operator Installed — {cluster}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "k8s_device_plugin":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
+                    svc = EnhancedKubernetesService()
+                    result = await svc.configure_device_plugin(
+                        cluster_name=arguments["cluster_name"],
+                        strategy=arguments.get("strategy", "none"),
+                        replicas=arguments.get("replicas", 2),
+                    )
+                    output_text = f"🔌 **Device Plugin Configured — {arguments['cluster_name']}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "k8s_mig_configure":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
+                    svc = EnhancedKubernetesService()
+                    result = await svc.configure_mig(
+                        cluster_name=arguments["cluster_name"],
+                        mig_profile=arguments["mig_profile"],
+                        gpu_indices=arguments.get("gpu_indices"),
+                    )
+                    output_text = f"🔧 **MIG Configured — {arguments['cluster_name']}**\n\n"
+                    output_text += f"**Profile:** {arguments['mig_profile']}\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "k8s_time_slicing":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
+                    svc = EnhancedKubernetesService()
+                    result = await svc.configure_time_slicing(
+                        cluster_name=arguments["cluster_name"],
+                        replicas=arguments.get("replicas", 4),
+                        oversubscribe=arguments.get("oversubscribe", True),
+                    )
+                    output_text = f"⏱️ **Time-Slicing Configured — {arguments['cluster_name']}**\n\n"
+                    output_text += f"**Replicas/GPU:** {arguments.get('replicas', 4)}\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "k8s_monitoring_stack":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
+                    svc = EnhancedKubernetesService()
+                    result = await svc.install_monitoring_stack(
+                        cluster_name=arguments["cluster_name"],
+                        namespace=arguments.get("namespace", "monitoring"),
+                        grafana_password=arguments.get("grafana_password"),
+                        enable_alerting=arguments.get("enable_alerting", True),
+                    )
+                    output_text = f"📊 **Monitoring Stack Deployed — {arguments['cluster_name']}**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except ImportError:
+                    return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.1.0: Datadog Integration Handlers ────────────────────────────
+
+            elif tool_name == "datadog_status":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import get_status_summary, METRIC_CATALOG, MONITOR_TEMPLATES
+                    # Load creds from ~/.terradev/credentials.json
+                    creds = _load_datadog_creds()
+                    status = get_status_summary(creds)
+                    status["available_metrics"] = len(METRIC_CATALOG)
+                    status["available_monitors"] = list(MONITOR_TEMPLATES.keys())
+                    output_text = "🐕 **Datadog Integration Status**\n\n"
+                    output_text += f"```json\n{json.dumps(status, indent=2)}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_push_metrics":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import push_cost_snapshot
+                    creds = _load_datadog_creds()
+                    result = await push_cost_snapshot(creds)
+                    output_text = "📤 **Datadog Metrics Push**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_send_event":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import send_event_async
+                    creds = _load_datadog_creds()
+                    result = await send_event_async(
+                        creds, title=arguments["title"], text=arguments["text"],
+                        alert_type=arguments.get("alert_type", "info"),
+                    )
+                    output_text = "📨 **Datadog Event Sent**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_create_monitors":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import create_monitor, create_all_monitors
+                    creds = _load_datadog_creds()
+                    template = arguments.get("template")
+                    if template:
+                        result = await create_monitor(creds, template)
                     else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ HF Inference {resp.status}: {json.dumps(body, default=str)[:800]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: HF Smart Templates Handlers ──────────────────────────────
-
-    elif tool_name == "hf_smart_template":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.hf_smart_templates import HFSmartTemplates
-            templates = HFSmartTemplates()
-            model_id = arguments["model_id"]
-            template_type = arguments.get("template_type", "auto")
-            result = await templates.generate_template(model_id, template_type=template_type)
-            output_text = f"🧠 **Smart Template — {model_id}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found. Install: pip install terradev-cli")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "hf_hardware_recommend":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.hf_smart_templates import HFSmartTemplates
-            templates = HFSmartTemplates()
-            model_id = arguments["model_id"]
-            budget = arguments.get("budget_constraint")
-            result = await templates.recommend_hardware(model_id, budget_constraint=budget)
-            output_text = f"🖥️ **Hardware Recommendation — {model_id}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "hf_hardware_compare":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.hf_smart_templates import HFSmartTemplates
-            templates = HFSmartTemplates()
-            model_id = arguments["model_id"]
-            result = await templates.compare_hardware(model_id)
-            output_text = f"📊 **Hardware Comparison — {model_id}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: LangChain / LangGraph / LangSmith Handlers ───────────────
-
-    elif tool_name == "langchain_create_workflow":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langchain_service import LangChainService
-            svc = LangChainService(api_key=arguments["api_key"])
-            config = arguments["workflow_config"]
-            langsmith_key = arguments.get("langsmith_api_key")
-            result = await svc.create_workflow(config, langsmith_api_key=langsmith_key)
-            output_text = f"🔗 **LangChain Workflow Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langchain_create_sglang_pipeline":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langchain_service import LangChainService
-            svc = LangChainService(api_key=arguments["api_key"])
-            config = arguments["pipeline_config"]
-            result = await svc.create_sglang_pipeline(config)
-            output_text = f"🔗 **SGLang Pipeline Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langsmith_create_project":
-        try:
-            api_key = arguments["api_key"]
-            payload = {"name": arguments["name"]}
-            if arguments.get("description"):
-                payload["description"] = arguments["description"]
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    "https://api.smith.langchain.com/api/v1/sessions",
-                    headers={"x-api-key": api_key, "Content-Type": "application/json"},
-                    json=payload,
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    body = await resp.json(content_type=None)
-                    if resp.status in (200, 201):
-                        output_text = f"✅ **LangSmith Project Created: {arguments['name']}**\n\n"
-                        output_text += f"**ID:** {body.get('id', 'N/A')}\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {json.dumps(body, default=str)[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langsmith_get_workspaces":
-        try:
-            api_key = arguments["api_key"]
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    "https://api.smith.langchain.com/api/v1/workspaces",
-                    headers={"x-api-key": api_key},
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status == 200:
-                        workspaces = await resp.json(content_type=None)
-                        items = workspaces if isinstance(workspaces, list) else workspaces.get("workspaces", [workspaces])
-                        output_text = f"🔗 **LangSmith Workspaces** ({len(items)})\n\n"
-                        for w in items:
-                            name = w.get("display_name", w.get("name", w.get("id", "?")))
-                            output_text += f"- **{name}** (ID: {w.get('id', '?')})\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langsmith_create_trace":
-        try:
-            api_key = arguments["api_key"]
-            run_id = arguments["run_id"]
-            trace_data = arguments["trace_data"]
-            trace_data["id"] = run_id
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    "https://api.smith.langchain.com/api/v1/runs",
-                    headers={"x-api-key": api_key, "Content-Type": "application/json"},
-                    json=trace_data,
-                    timeout=aiohttp.ClientTimeout(total=30)
-                ) as resp:
-                    if resp.status in (200, 201, 202):
-                        output_text = f"✅ **Trace Created: {run_id}**\n"
-                        return CallToolResult(content=[TextContent(type="text", text=output_text)])
-                    else:
-                        body = await resp.text()
-                        return CallToolResult(content=[TextContent(type="text", text=f"❌ LangSmith {resp.status}: {body[:500]}")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langgraph_create_workflow":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langgraph_service import LangGraphService
-            svc = LangGraphService(api_key=arguments["api_key"])
-            config = arguments["graph_config"]
-            langsmith_key = arguments.get("langsmith_api_key")
-            result = await svc.create_workflow(config, langsmith_api_key=langsmith_key)
-            output_text = f"🕸️ **LangGraph Workflow Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langgraph_orchestrator_worker":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langgraph_service import LangGraphService
-            svc = LangGraphService(api_key=arguments["api_key"])
-            config = arguments["workflow_config"]
-            result = await svc.create_orchestrator_worker(config)
-            output_text = f"🕸️ **Orchestrator-Worker Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langgraph_evaluation_workflow":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langgraph_service import LangGraphService
-            svc = LangGraphService(api_key=arguments["api_key"])
-            config = arguments["evaluation_config"]
-            result = await svc.create_evaluation_workflow(config)
-            output_text = f"🕸️ **Evaluation Workflow Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "langgraph_workflow_status":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.langgraph_service import LangGraphService
-            svc = LangGraphService(api_key=arguments["api_key"])
-            wf_id = arguments["workflow_id"]
-            result = await svc.get_workflow_status(wf_id)
-            output_text = f"🕸️ **Workflow Status — {wf_id}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: W&B Enhanced Handlers ─────────────────────────────────────
-
-    elif tool_name == "wandb_create_dashboard":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            config = arguments["dashboard_config"]
-            result = await svc.create_dashboard(config)
-            output_text = f"📊 **W&B Dashboard Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_create_terradev_dashboard":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            project = arguments.get("project", "terradev")
-            # Parallel: create dashboard + alerts simultaneously
-            dashboard_coro = svc.create_terradev_dashboard(project)
-            alerts_coro = svc.create_terradev_alerts()
-            dashboard_result, alerts_result = await asyncio.gather(dashboard_coro, alerts_coro, return_exceptions=True)
-            output_text = f"📊 **Terradev Dashboard — {project}**\n\n"
-            if not isinstance(dashboard_result, Exception):
-                output_text += f"**Dashboard:** ✅ Created\n```json\n{json.dumps(dashboard_result, indent=2, default=str)[:2000]}\n```\n\n"
-            else:
-                output_text += f"**Dashboard:** ❌ {dashboard_result}\n\n"
-            if not isinstance(alerts_result, Exception):
-                output_text += f"**Alerts:** ✅ Configured\n```json\n{json.dumps(alerts_result, indent=2, default=str)[:1000]}\n```"
-            else:
-                output_text += f"**Alerts:** ❌ {alerts_result}"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_create_report":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            config = arguments["report_config"]
-            result = await svc.create_report(config)
-            output_text = f"📝 **W&B Report Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_create_terradev_report":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            metrics = arguments.get("metrics_data", {})
-            result = await svc.create_terradev_report(metrics)
-            output_text = f"📝 **Terradev Report Generated**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_setup_alerts":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            config = arguments["alert_config"]
-            result = await svc.setup_alerts(config)
-            output_text = f"🔔 **W&B Alerts Configured**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_create_terradev_alerts":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            result = await svc.create_terradev_alerts()
-            output_text = f"🔔 **Terradev Alerts Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "wandb_dashboard_status":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.wandb_enhanced import WandBEnhanced
-            svc = WandBEnhanced(api_key=arguments["api_key"], entity=arguments.get("entity"))
-            result = await svc.dashboard_status()
-            output_text = f"📊 **W&B Monitoring Overview**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: Data Governance Handlers ──────────────────────────────────
-
-    elif tool_name == "governance_request_consent":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.data_governance import DataGovernance
-            gov = DataGovernance()
-            result = await gov.request_consent(
-                user_id=arguments["user_id"],
-                consent_type=arguments["consent_type"],
-                dataset_name=arguments["dataset_name"],
-                purpose=arguments["purpose"],
-                source_location=arguments.get("source_location"),
-                target_location=arguments.get("target_location"),
-            )
-            output_text = f"📋 **Consent Request Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "governance_record_consent":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.data_governance import DataGovernance
-            gov = DataGovernance()
-            result = await gov.record_consent(
-                request_id=arguments["request_id"],
-                user_id=arguments["user_id"],
-                granted=arguments["granted"],
-                conditions=arguments.get("conditions"),
-            )
-            icon = "✅" if arguments["granted"] else "❌"
-            output_text = f"{icon} **Consent {'Granted' if arguments['granted'] else 'Denied'}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "governance_evaluate_opa":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.data_governance import DataGovernance
-            gov = DataGovernance()
-            result = await gov.evaluate_opa(
-                user_id=arguments["user_id"],
-                dataset_name=arguments["dataset_name"],
-                action=arguments["action"],
-                target_location=arguments.get("target_location"),
-            )
-            allowed = result.get("allowed", result.get("result", {}).get("allow", False))
-            icon = "✅" if allowed else "🚫"
-            output_text = f"{icon} **OPA Policy Evaluation**\n\n"
-            output_text += f"**Action:** {arguments['action']} on {arguments['dataset_name']}\n"
-            output_text += f"**Decision:** {'ALLOWED' if allowed else 'DENIED'}\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "governance_move_data":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.data_governance import DataGovernance
-            gov = DataGovernance()
-            result = await gov.move_data(
-                user_id=arguments["user_id"],
-                consent_request_id=arguments["consent_request_id"],
-                dataset_name=arguments["dataset_name"],
-                source_location=arguments["source_location"],
-                target_location=arguments["target_location"],
-            )
-            output_text = f"📦 **Data Move — {arguments['dataset_name']}**\n\n"
-            output_text += f"**From:** {arguments['source_location']}\n"
-            output_text += f"**To:** {arguments['target_location']}\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:2000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "governance_movement_history":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.data_governance import DataGovernance
-            gov = DataGovernance()
-            result = await gov.movement_history(
-                user_id=arguments.get("user_id"),
-                dataset_name=arguments.get("dataset_name"),
-                limit=arguments.get("limit", 50),
-            )
-            output_text = f"📜 **Data Movement History**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "governance_compliance_report":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.data_governance import DataGovernance
-            gov = DataGovernance()
-            # Parallel: gather consent stats + movement history + policy evaluations
-            report = await gov.compliance_report(
-                start_date=arguments["start_date"],
-                end_date=arguments["end_date"],
-            )
-            output_text = f"📋 **Compliance Report**\n\n"
-            output_text += f"**Period:** {arguments['start_date']} → {arguments['end_date']}\n\n"
-            output_text += f"```json\n{json.dumps(report, indent=2, default=str)[:5000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: Cost Optimizer Deep Handlers ──────────────────────────────
-
-    elif tool_name == "cost_analyze":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.cost_optimizer import CostOptimizer
-            optimizer = CostOptimizer()
-            days = arguments.get("days", 30)
-            result = await optimizer.analyze(days=days)
-            output_text = f"💰 **Cost Analysis — Last {days} Days**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "cost_optimize_recommend":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.cost_optimizer import CostOptimizer
-            optimizer = CostOptimizer()
-            result = await optimizer.recommend(
-                target_savings=arguments.get("target_savings"),
-                constraints=arguments.get("constraints"),
-            )
-            output_text = f"💡 **Cost Optimization Recommendations**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "cost_simulate":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.cost_optimizer import CostOptimizer
-            optimizer = CostOptimizer()
-            result = await optimizer.simulate(
-                scenario=arguments["scenario"],
-                compare_with=arguments.get("compare_with"),
-            )
-            output_text = f"🔮 **Cost Simulation**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "cost_budget_optimize":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.cost_optimizer import CostOptimizer
-            optimizer = CostOptimizer()
-            result = await optimizer.budget_optimize(
-                budget=arguments["budget"],
-                gpu_type=arguments.get("gpu_type"),
-                gpu_count=arguments.get("gpu_count", 1),
-                hours=arguments.get("hours", 1.0),
-                allow_spot=arguments.get("allow_spot", True),
-            )
-            output_text = f"💰 **Budget Optimization — ${arguments['budget']}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: Price Intelligence Extended Handlers ──────────────────────
-
-    elif tool_name == "price_trends":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.price_intelligence import PriceIntelligence
-            intel = PriceIntelligence()
-            gpu_type = arguments["gpu_type"]
-            hours = arguments.get("hours", 24)
-            result = await intel.get_trends(gpu_type=gpu_type, hours=hours)
-            output_text = f"📈 **Price Trends — {gpu_type} (last {hours}h)**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "price_budget_optimize":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.price_intelligence import PriceIntelligence
-            intel = PriceIntelligence()
-            result = await intel.budget_optimize(
-                budget=arguments["budget"],
-                gpu_type=arguments["gpu_type"],
-                gpu_count=arguments.get("gpu_count", 1),
-                hours=arguments.get("hours", 1.0),
-            )
-            output_text = f"💰 **Price Budget Optimization**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "price_spot_risk":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.price_intelligence import PriceIntelligence
-            intel = PriceIntelligence()
-            result = await intel.spot_risk(
-                gpu_type=arguments["gpu_type"],
-                provider=arguments.get("provider", "all"),
-            )
-            output_text = f"⚠️ **Spot Risk Assessment — {arguments['gpu_type']}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: Training Extended Handlers ────────────────────────────────
-
-    elif tool_name == "training_config_generate":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.training_orchestrator import TrainingOrchestrator
-            orch = TrainingOrchestrator()
-            result = await orch.generate_config(
-                name=arguments["name"],
-                script=arguments["script"],
-                framework=arguments.get("framework", "torchrun"),
-                nodes=arguments.get("nodes"),
-                gpus_per_node=arguments.get("gpus_per_node", 8),
-                from_provision=arguments.get("from_provision"),
-                deepspeed_config=arguments.get("deepspeed_config"),
-                script_args=arguments.get("script_args"),
-            )
-            output_text = f"⚙️ **Training Config — {arguments['name']}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "training_launch_distributed":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.training_orchestrator import TrainingOrchestrator
-            orch = TrainingOrchestrator()
-            skip_preflight = arguments.get("skip_preflight", False)
-            # Parallel: preflight + config generation (if not skipping)
-            if not skip_preflight and (arguments.get("nodes") or arguments.get("from_provision")):
-                from terradev_cli.core.preflight_validator import PreflightValidator
-                validator = PreflightValidator()
-                config_coro = orch.generate_config(
-                    name=arguments["name"], script=arguments["script"],
-                    framework=arguments.get("framework", "torchrun"),
-                    nodes=arguments.get("nodes"), gpus_per_node=arguments.get("gpus_per_node", 8),
-                    from_provision=arguments.get("from_provision"),
-                )
-                preflight_coro = validator.validate(
-                    nodes=arguments.get("nodes"), from_provision=arguments.get("from_provision"),
-                )
-                config_result, preflight_result = await asyncio.gather(config_coro, preflight_coro, return_exceptions=True)
-                output_text = f"🚀 **Distributed Training Launch — {arguments['name']}**\n\n"
-                if isinstance(preflight_result, Exception):
-                    output_text += f"**Preflight:** ⚠️ {preflight_result}\n"
-                else:
-                    passed = preflight_result.get("passed", True) if isinstance(preflight_result, dict) else True
-                    output_text += f"**Preflight:** {'✅ Passed' if passed else '⚠️ Warnings'}\n"
-                if isinstance(config_result, Exception):
-                    output_text += f"**Config:** ❌ {config_result}\n"
-                else:
-                    output_text += f"**Config:** ✅ Generated\n"
-                    output_text += f"```json\n{json.dumps(config_result, indent=2, default=str)[:3000]}\n```"
-            else:
-                result = await orch.launch_distributed(
-                    name=arguments["name"], script=arguments["script"],
-                    framework=arguments.get("framework", "torchrun"),
-                    nodes=arguments.get("nodes"), gpus_per_node=arguments.get("gpus_per_node", 8),
-                    from_provision=arguments.get("from_provision"),
-                )
-                output_text = f"🚀 **Distributed Training Launched — {arguments['name']}**\n\n"
-                output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "train_snapshot":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.training_monitor import TrainingMonitor
-            monitor = TrainingMonitor()
-            job_id = arguments["job_id"]
-            cost_rate = arguments.get("cost_rate", 2.0)
-            result = await monitor.snapshot(job_id=job_id, cost_rate=cost_rate)
-            output_text = f"📊 **Training Snapshot — {job_id}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:5000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "train_detect_stragglers":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.training_monitor import TrainingMonitor
-            monitor = TrainingMonitor()
-            job_id = arguments["job_id"]
-            threshold = arguments.get("threshold", 0.7)
-            result = await monitor.detect_stragglers(job_id=job_id, threshold=threshold)
-            stragglers = result.get("stragglers", []) if isinstance(result, dict) else []
-            output_text = f"🐢 **Straggler Detection — {job_id}**\n\n"
-            if stragglers:
-                output_text += f"⚠️ **{len(stragglers)} straggler(s) detected!**\n\n"
-            else:
-                output_text += "✅ **No stragglers detected.**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: Preflight Extended Handlers ───────────────────────────────
-
-    elif tool_name == "preflight_report":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.preflight_validator import PreflightValidator
-            validator = PreflightValidator()
-            result = await validator.full_report(
-                nodes=arguments.get("nodes"),
-                from_provision=arguments.get("from_provision"),
-                checks=arguments.get("checks"),
-            )
-            output_text = f"🔍 **Preflight Report**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:5000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "preflight_gpu_check":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.preflight_validator import PreflightValidator
-            validator = PreflightValidator()
-            result = await validator.gpu_check(
-                nodes=arguments.get("nodes"),
-                from_provision=arguments.get("from_provision"),
-            )
-            output_text = f"🖥️ **GPU Preflight Check**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "preflight_network_check":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.core.preflight_validator import PreflightValidator
-            validator = PreflightValidator()
-            result = await validator.network_check(
-                nodes=arguments.get("nodes"),
-                from_provision=arguments.get("from_provision"),
-            )
-            output_text = f"🌐 **Network Preflight Check**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.0.0: Kubernetes Enhanced Handlers ──────────────────────────────
-
-    elif tool_name == "k8s_gpu_operator_install":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
-            svc = EnhancedKubernetesService()
-            cluster = arguments["cluster_name"]
-            ns = arguments.get("namespace", "gpu-operator")
-            driver_ver = arguments.get("driver_version")
-            result = await svc.install_gpu_operator(cluster_name=cluster, namespace=ns, driver_version=driver_ver)
-            output_text = f"🖥️ **GPU Operator Installed — {cluster}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "k8s_device_plugin":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
-            svc = EnhancedKubernetesService()
-            result = await svc.configure_device_plugin(
-                cluster_name=arguments["cluster_name"],
-                strategy=arguments.get("strategy", "none"),
-                replicas=arguments.get("replicas", 2),
-            )
-            output_text = f"🔌 **Device Plugin Configured — {arguments['cluster_name']}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "k8s_mig_configure":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
-            svc = EnhancedKubernetesService()
-            result = await svc.configure_mig(
-                cluster_name=arguments["cluster_name"],
-                mig_profile=arguments["mig_profile"],
-                gpu_indices=arguments.get("gpu_indices"),
-            )
-            output_text = f"🔧 **MIG Configured — {arguments['cluster_name']}**\n\n"
-            output_text += f"**Profile:** {arguments['mig_profile']}\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "k8s_time_slicing":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
-            svc = EnhancedKubernetesService()
-            result = await svc.configure_time_slicing(
-                cluster_name=arguments["cluster_name"],
-                replicas=arguments.get("replicas", 4),
-                oversubscribe=arguments.get("oversubscribe", True),
-            )
-            output_text = f"⏱️ **Time-Slicing Configured — {arguments['cluster_name']}**\n\n"
-            output_text += f"**Replicas/GPU:** {arguments.get('replicas', 4)}\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "k8s_monitoring_stack":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.ml_services.kubernetes_enhanced import EnhancedKubernetesService
-            svc = EnhancedKubernetesService()
-            result = await svc.install_monitoring_stack(
-                cluster_name=arguments["cluster_name"],
-                namespace=arguments.get("namespace", "monitoring"),
-                grafana_password=arguments.get("grafana_password"),
-                enable_alerting=arguments.get("enable_alerting", True),
-            )
-            output_text = f"📊 **Monitoring Stack Deployed — {arguments['cluster_name']}**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except ImportError:
-            return CallToolResult(content=[TextContent(type="text", text="❌ Terradev CLI not found.")], isError=True)
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.1.0: Datadog Integration Handlers ────────────────────────────
-
-    elif tool_name == "datadog_status":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import get_status_summary, METRIC_CATALOG, MONITOR_TEMPLATES
-            # Load creds from ~/.terradev/credentials.json
-            creds = _load_datadog_creds()
-            status = get_status_summary(creds)
-            status["available_metrics"] = len(METRIC_CATALOG)
-            status["available_monitors"] = list(MONITOR_TEMPLATES.keys())
-            output_text = "🐕 **Datadog Integration Status**\n\n"
-            output_text += f"```json\n{json.dumps(status, indent=2)}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_push_metrics":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import push_cost_snapshot
-            creds = _load_datadog_creds()
-            result = await push_cost_snapshot(creds)
-            output_text = "📤 **Datadog Metrics Push**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_send_event":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import send_event_async
-            creds = _load_datadog_creds()
-            result = await send_event_async(
-                creds, title=arguments["title"], text=arguments["text"],
-                alert_type=arguments.get("alert_type", "info"),
-            )
-            output_text = "📨 **Datadog Event Sent**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_create_monitors":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import create_monitor, create_all_monitors
-            creds = _load_datadog_creds()
-            template = arguments.get("template")
-            if template:
-                result = await create_monitor(creds, template)
-            else:
-                result = await create_all_monitors(creds)
-            output_text = "🔔 **Datadog Monitors**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_list_monitors":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import list_monitors
-            creds = _load_datadog_creds()
-            result = await list_monitors(creds)
-            output_text = "📋 **Terradev Monitors in Datadog**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_create_dashboard":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import create_dashboard
-            creds = _load_datadog_creds()
-            result = await create_dashboard(creds, custom_title=arguments.get("title"))
-            output_text = "📊 **Datadog Dashboard Created**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_list_dashboards":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import list_dashboards
-            creds = _load_datadog_creds()
-            result = await list_dashboards(creds)
-            output_text = "📋 **Terradev Dashboards in Datadog**\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_query":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import query_metrics
-            creds = _load_datadog_creds()
-            result = await query_metrics(creds, query=arguments["query"],
-                                          from_seconds=arguments.get("from_seconds", 3600))
-            output_text = f"🔍 **Datadog Query:** `{arguments['query']}`\n\n"
-            output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:5000]}\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_terraform_export":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import generate_full_terraform_module
-            creds = _load_datadog_creds()
-            out_dir = arguments.get("output_dir", "./datadog-terraform")
-            files = generate_full_terraform_module(creds)
-            os.makedirs(out_dir, exist_ok=True)
-            written = []
-            for fname, content in files.items():
-                fpath = os.path.join(out_dir, fname)
-                with open(fpath, "w") as f:
-                    f.write(content)
-                written.append(fpath)
-            output_text = f"🏗️ **Terraform Module Exported → `{out_dir}/`**\n\n"
-            output_text += "**Files:**\n" + "\n".join(f"- `{w}`" for w in written)
-            output_text += f"\n\n**Next steps:**\n```bash\ncd {out_dir}\nterraform init\nterraform plan\nterraform apply\n```"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    elif tool_name == "datadog_metric_catalog":
-        try:
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
-            from terradev_cli.integrations.datadog_integration import METRIC_CATALOG
-            output_text = "📖 **Terradev Metric Catalog for Datadog**\n\n"
-            output_text += f"**{len(METRIC_CATALOG)} metrics available:**\n\n"
-            for name, meta in METRIC_CATALOG.items():
-                tags = ", ".join(meta.get("tags", []))
-                output_text += f"- `{name}` ({meta['type']}, {meta['unit']}) — {meta['desc']}"
-                if tags:
-                    output_text += f" [tags: {tags}]"
-                output_text += "\n"
-            return CallToolResult(content=[TextContent(type="text", text=output_text)])
-        except Exception as e:
-            return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
-
-    # ── v5.2.0: Phoenix / Guardrails / Qdrant argument builders ──────────
-
-    elif tool_name == "phoenix_projects":
-        if arguments.get("limit"):
-            cmd_args.extend(["--limit", str(arguments["limit"])])
-
-    elif tool_name == "phoenix_spans":
-        if arguments.get("project"):
-            cmd_args.extend(["--project", arguments["project"]])
-        if arguments.get("filter"):
-            cmd_args.extend(["--filter", arguments["filter"]])
-        if arguments.get("limit"):
-            cmd_args.extend(["--limit", str(arguments["limit"])])
-
-    elif tool_name == "phoenix_trace":
-        cmd_args.extend(["--trace-id", arguments["trace_id"]])
-        if arguments.get("project"):
-            cmd_args.extend(["--project", arguments["project"]])
-
-    elif tool_name == "phoenix_otel_env":
-        if arguments.get("project"):
-            cmd_args.extend(["--project", arguments["project"]])
-
-    elif tool_name == "phoenix_snippet":
-        if arguments.get("project"):
-            cmd_args.extend(["--project", arguments["project"]])
-
-    elif tool_name == "phoenix_k8s":
-        if arguments.get("namespace"):
-            cmd_args.extend(["--namespace", arguments["namespace"]])
-
-    elif tool_name == "guardrails_chat":
-        cmd_args.extend(["--message", arguments["message"]])
-        if arguments.get("config_id"):
-            cmd_args.extend(["--config-id", arguments["config_id"]])
-
-    elif tool_name == "guardrails_generate_config":
-        if arguments.get("config_id"):
-            cmd_args.extend(["--config-id", arguments["config_id"]])
-        if arguments.get("output_dir"):
-            cmd_args.extend(["--output-dir", arguments["output_dir"]])
-
-    elif tool_name == "guardrails_k8s":
-        if arguments.get("namespace"):
-            cmd_args.extend(["--namespace", arguments["namespace"]])
-
-    elif tool_name == "qdrant_create_collection":
-        if arguments.get("name"):
-            cmd_args.extend(["--name", arguments["name"]])
-        if arguments.get("embedding_model"):
-            cmd_args.extend(["--embedding-model", arguments["embedding_model"]])
-
-    elif tool_name == "qdrant_info":
-        if arguments.get("name"):
-            cmd_args.extend(["--name", arguments["name"]])
-
-    elif tool_name == "qdrant_count":
-        if arguments.get("name"):
-            cmd_args.extend(["--name", arguments["name"]])
-
-    elif tool_name == "qdrant_k8s":
-        if arguments.get("namespace"):
-            cmd_args.extend(["--namespace", arguments["namespace"]])
-
-    # Execute the command (generic fallback for simple tools)
-    result = await execute_terradev_command(cmd_args)
+                        result = await create_all_monitors(creds)
+                    output_text = "🔔 **Datadog Monitors**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_list_monitors":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import list_monitors
+                    creds = _load_datadog_creds()
+                    result = await list_monitors(creds)
+                    output_text = "📋 **Terradev Monitors in Datadog**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_create_dashboard":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import create_dashboard
+                    creds = _load_datadog_creds()
+                    result = await create_dashboard(creds, custom_title=arguments.get("title"))
+                    output_text = "📊 **Datadog Dashboard Created**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_list_dashboards":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import list_dashboards
+                    creds = _load_datadog_creds()
+                    result = await list_dashboards(creds)
+                    output_text = "📋 **Terradev Dashboards in Datadog**\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:3000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_query":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import query_metrics
+                    creds = _load_datadog_creds()
+                    result = await query_metrics(creds, query=arguments["query"],
+                                                  from_seconds=arguments.get("from_seconds", 3600))
+                    output_text = f"🔍 **Datadog Query:** `{arguments['query']}`\n\n"
+                    output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:5000]}\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_terraform_export":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import generate_full_terraform_module
+                    creds = _load_datadog_creds()
+                    out_dir = arguments.get("output_dir", "./datadog-terraform")
+                    files = generate_full_terraform_module(creds)
+                    os.makedirs(out_dir, exist_ok=True)
+                    written = []
+                    for fname, content in files.items():
+                        fpath = os.path.join(out_dir, fname)
+                        with open(fpath, "w") as f:
+                            f.write(content)
+                        written.append(fpath)
+                    output_text = f"🏗️ **Terraform Module Exported → `{out_dir}/`**\n\n"
+                    output_text += "**Files:**\n" + "\n".join(f"- `{w}`" for w in written)
+                    output_text += f"\n\n**Next steps:**\n```bash\ncd {out_dir}\nterraform init\nterraform plan\nterraform apply\n```"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            elif tool_name == "datadog_metric_catalog":
+                try:
+                    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
+                    from terradev_cli.integrations.datadog_integration import METRIC_CATALOG
+                    output_text = "📖 **Terradev Metric Catalog for Datadog**\n\n"
+                    output_text += f"**{len(METRIC_CATALOG)} metrics available:**\n\n"
+                    for name, meta in METRIC_CATALOG.items():
+                        tags = ", ".join(meta.get("tags", []))
+                        output_text += f"- `{name}` ({meta['type']}, {meta['unit']}) — {meta['desc']}"
+                        if tags:
+                            output_text += f" [tags: {tags}]"
+                        output_text += "\n"
+                    return CallToolResult(content=[TextContent(type="text", text=output_text)])
+                except Exception as e:
+                    return CallToolResult(content=[TextContent(type="text", text=f"❌ {e}")], isError=True)
+
+            # ── v5.2.0: Phoenix / Guardrails / Qdrant argument builders ──────────
+
+            elif tool_name == "phoenix_projects":
+                if arguments.get("limit"):
+                    cmd_args.extend(["--limit", str(arguments["limit"])])
+
+            elif tool_name == "phoenix_spans":
+                if arguments.get("project"):
+                    cmd_args.extend(["--project", arguments["project"]])
+                if arguments.get("filter"):
+                    cmd_args.extend(["--filter", arguments["filter"]])
+                if arguments.get("limit"):
+                    cmd_args.extend(["--limit", str(arguments["limit"])])
+
+            elif tool_name == "phoenix_trace":
+                cmd_args.extend(["--trace-id", arguments["trace_id"]])
+                if arguments.get("project"):
+                    cmd_args.extend(["--project", arguments["project"]])
+
+            elif tool_name == "phoenix_otel_env":
+                if arguments.get("project"):
+                    cmd_args.extend(["--project", arguments["project"]])
+
+            elif tool_name == "phoenix_snippet":
+                if arguments.get("project"):
+                    cmd_args.extend(["--project", arguments["project"]])
+
+            elif tool_name == "phoenix_k8s":
+                if arguments.get("namespace"):
+                    cmd_args.extend(["--namespace", arguments["namespace"]])
+
+            elif tool_name == "guardrails_chat":
+                cmd_args.extend(["--message", arguments["message"]])
+                if arguments.get("config_id"):
+                    cmd_args.extend(["--config-id", arguments["config_id"]])
+
+            elif tool_name == "guardrails_generate_config":
+                if arguments.get("config_id"):
+                    cmd_args.extend(["--config-id", arguments["config_id"]])
+                if arguments.get("output_dir"):
+                    cmd_args.extend(["--output-dir", arguments["output_dir"]])
+
+            elif tool_name == "guardrails_k8s":
+                if arguments.get("namespace"):
+                    cmd_args.extend(["--namespace", arguments["namespace"]])
+
+            elif tool_name == "qdrant_create_collection":
+                if arguments.get("name"):
+                    cmd_args.extend(["--name", arguments["name"]])
+                if arguments.get("embedding_model"):
+                    cmd_args.extend(["--embedding-model", arguments["embedding_model"]])
+
+            elif tool_name == "qdrant_info":
+                if arguments.get("name"):
+                    cmd_args.extend(["--name", arguments["name"]])
+
+            elif tool_name == "qdrant_count":
+                if arguments.get("name"):
+                    cmd_args.extend(["--name", arguments["name"]])
+
+            elif tool_name == "qdrant_k8s":
+                if arguments.get("namespace"):
+                    cmd_args.extend(["--namespace", arguments["namespace"]])
+
+            # Execute the command (generic fallback for simple tools)
+            result = await execute_terradev_command(cmd_args)
     
-    if result["success"]:
-        return CallToolResult(
-            content=[TextContent(type="text", text=result["stdout"])]
-        )
-    else:
-        error_msg = result["stderr"] or "Command failed"
-        return CallToolResult(
-            content=[TextContent(type="text", text=f"Error: {error_msg}")],
-            isError=True
-        )
+            if result["success"]:
+                return CallToolResult(
+                    content=[TextContent(type="text", text=result["stdout"])]
+                )
+            else:
+                error_msg = result["stderr"] or "Command failed"
+                return CallToolResult(
+                    content=[TextContent(type="text", text=f"Error: {error_msg}")],
+                    isError=True
+                )
+        finally:
+            _concurrent_requests -= 1
 
 @server.list_resources()
 async def handle_list_resources() -> ListResourcesResult:
