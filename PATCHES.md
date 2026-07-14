@@ -91,6 +91,25 @@ the backend the tools shell out to — the `terradev` CLI (`pip install terradev
 provider keys such as `TERRADEV_RUNPOD_KEY`. The server logs warnings about these at
 startup; that's expected until they're configured.
 
+## Known limitations — wrapper↔CLI version drift (NOT yet fixed)
+A parallel read-only smoke test across the tool branches found that this 2.0.8-era wrapper
+was written against an **older `terradev-cli`** and calls internals that don't exist in the
+installed 5.x CLI:
+- `price action=trends|spot_risk` → imports `terradev_cli.core.price_intelligence.PriceIntelligence` — **class missing**.
+- `cost action=analyze|optimize_recommend` → imports `terradev_cli.core.cost_optimizer.CostOptimizer` — **module gone**.
+- `egress` → imports `terradev_cli.core.egress_optimizer.EgressOptimizer` — **class missing**.
+- `price action=intel` → runs `terradev analytics --price-intel` — **flag doesn't exist** in 5.x.
+
+Each branch **catches the ImportError and mislabels it "❌ terradev CLI not found"**, which is
+misleading (the CLI is installed and working). Proven working key-free: `quote_gpu`,
+`price action=discovery`, `status`, `active_context`. Provisioning + key-gated providers +
+`hf` need API keys.
+
+**Fix options (undecided):** pin `terradev-cli` to the ~2.x version this wrapper targeted
+(may fix a whole class at once, but risks the working quote path / py3.14 install), or fix
+each drifted branch against the 5.x API. At minimum, the "CLI not found" except-handlers
+should stop masking `ImportError` as a missing-CLI error.
+
 ## Maintenance
 If upstream republishes a fixed version, diff it against this fork before adopting. To
 re-point Claude Code elsewhere: `claude mcp remove terradev -s user` then re-add.
