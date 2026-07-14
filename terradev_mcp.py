@@ -263,8 +263,12 @@ def _validate_config_dir(config_dir: str) -> str:
 async def execute_terradev_command(args: List[str]) -> Dict[str, Any]:
     """Execute terradev CLI command with helpful error messages."""
     try:
-        cmd = ["terradev"] + args
-        
+        # An MCP server runs the CLI non-interactively (piped stdin), so it can
+        # never answer the first-run onboarding wizard. Always skip it — quote and
+        # other read-only/public tools then work with no keys; key-gated ops fail
+        # with a clear error instead of hanging on a prompt.
+        cmd = ["terradev", "--skip-onboarding"] + args
+
         # Apply bug fixes for known issues
         env = os.environ.copy()
         
@@ -3523,12 +3527,12 @@ async def handle_list_tools() -> ListToolsResult:
             _concurrent_requests -= 1
 
 @server.call_tool()
-async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
+async def handle_call_tool(name: str, arguments: dict = None) -> CallToolResult:
     """Handle tool calls with adaptive concurrency control"""
     global _concurrent_requests
-    
-    tool_name = request.params.name
-    arguments = request.params.arguments or {}
+
+    tool_name = name
+    arguments = arguments or {}
     
     # Adaptive concurrency control
     async with _request_semaphore:
@@ -5945,11 +5949,11 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
                 try:
                     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
                     from terradev_cli.core.egress_optimizer import EgressOptimizer
-                    optimizer = EgressOptimizer()
+                    egress_optimizer = EgressOptimizer()
                     src = f"{arguments['source_provider']}:{arguments['source_region']}"
                     dst = f"{arguments['dest_provider']}:{arguments['dest_region']}"
                     size_gb = arguments["size_gb"]
-                    route = optimizer.find_cheapest_route(src, dst, size_gb)
+                    route = egress_optimizer.find_cheapest_route(src, dst, size_gb)
                     output_text = f"🌐 **Cheapest Egress Route**\n\n"
                     output_text += f"**From:** {src}\n**To:** {dst}\n**Size:** {size_gb}GB\n\n"
                     output_text += f"```json\n{json.dumps(route, indent=2, default=str)[:2000]}\n```\n\n"
@@ -5964,11 +5968,11 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
                 try:
                     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
                     from terradev_cli.core.egress_optimizer import EgressOptimizer
-                    optimizer = EgressOptimizer()
+                    egress_optimizer = EgressOptimizer()
                     source_uri = arguments["source_uri"]
                     targets = arguments["target_regions"]
                     size_gb = arguments["size_gb"]
-                    plan = optimizer.optimize_transfer_plan(source_uri, targets, size_gb)
+                    plan = egress_optimizer.optimize_transfer_plan(source_uri, targets, size_gb)
                     output_text = f"🌐 **Optimized Staging Plan**\n\n"
                     output_text += f"**Source:** {source_uri}\n**Targets:** {', '.join(targets)}\n**Size:** {size_gb}GB\n\n"
                     output_text += f"```json\n{json.dumps(plan, indent=2, default=str)[:2000]}\n```\n\n"
@@ -6671,9 +6675,9 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
                 try:
                     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
                     from terradev_cli.core.cost_optimizer import CostOptimizer
-                    optimizer = CostOptimizer()
+                    cost_optimizer = CostOptimizer()
                     days = arguments.get("days", 30)
-                    result = await optimizer.analyze(days=days)
+                    result = await cost_optimizer.analyze(days=days)
                     output_text = f"💰 **Cost Analysis — Last {days} Days**\n\n"
                     output_text += f"```json\n{json.dumps(result, indent=2, default=str)[:4000]}\n```"
                     return CallToolResult(content=[TextContent(type="text", text=output_text)])
@@ -6686,8 +6690,8 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
                 try:
                     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
                     from terradev_cli.core.cost_optimizer import CostOptimizer
-                    optimizer = CostOptimizer()
-                    result = await optimizer.recommend(
+                    cost_optimizer = CostOptimizer()
+                    result = await cost_optimizer.recommend(
                         target_savings=arguments.get("target_savings"),
                         constraints=arguments.get("constraints"),
                     )
@@ -6703,8 +6707,8 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
                 try:
                     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
                     from terradev_cli.core.cost_optimizer import CostOptimizer
-                    optimizer = CostOptimizer()
-                    result = await optimizer.simulate(
+                    cost_optimizer = CostOptimizer()
+                    result = await cost_optimizer.simulate(
                         scenario=arguments["scenario"],
                         compare_with=arguments.get("compare_with"),
                     )
@@ -6720,8 +6724,8 @@ async def handle_call_tool(request: CallToolRequest) -> CallToolResult:
                 try:
                     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Terradev"))
                     from terradev_cli.core.cost_optimizer import CostOptimizer
-                    optimizer = CostOptimizer()
-                    result = await optimizer.budget_optimize(
+                    cost_optimizer = CostOptimizer()
+                    result = await cost_optimizer.budget_optimize(
                         budget=arguments["budget"],
                         gpu_type=arguments.get("gpu_type"),
                         gpu_count=arguments.get("gpu_count", 1),
@@ -7309,9 +7313,9 @@ async def handle_list_resources() -> ListResourcesResult:
     ])
 
 @server.read_resource()
-async def handle_read_resource(request: ReadResourceRequest) -> ReadResourceResult:
+async def handle_read_resource(uri) -> ReadResourceResult:
     """Read a Terradev resource."""
-    uri = str(request.params.uri)
+    uri = str(uri)
 
     if uri == "terradev://active_context":
         # Composite: jobs + instances + spend
@@ -7379,7 +7383,7 @@ async def handle_list_prompts() -> ListPromptsResult:
     return ListPromptsResult(prompts=[])
 
 @server.get_prompt()
-async def handle_get_prompt(request: GetPromptRequest) -> GetPromptResult:
+async def handle_get_prompt(name: str, arguments: dict = None) -> GetPromptResult:
     """Get a prompt"""
     return GetPromptResult(description="", messages=[])
 
