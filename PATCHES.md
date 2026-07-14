@@ -42,11 +42,46 @@ dereferences `notification_options.prompts_changed`. The SSE path already passed
 `NotificationOptions()` correctly.
 **Fix:** pass `NotificationOptions()` in the stdio path too.
 
+### 4. Interactive onboarding wizard blocks non-interactive tool calls
+On first run the `terradev` CLI launches an interactive provider-setup wizard
+(`Ready to set up your cloud providers? [Y/n]`) that writes `~/.terradev/credentials.json`.
+An MCP server invokes the CLI with piped stdin and can never answer it, so every tool
+call would hang or abort.
+**Fix:** `execute_terradev_command` always passes the CLI's global `--skip-onboarding`
+flag. Read-only/public tools (e.g. `quote_gpu`) then work with no keys; key-gated ops
+fail with a clear message instead of hanging.
+
+### 5. Stale handler signatures vs the installed `mcp` SDK
+`handle_call_tool`, `handle_read_resource`, and `handle_get_prompt` were written for the
+**pre-1.0** low-level API (`handler(request)`), but the installed `mcp` (1.27.2, satisfying
+the loose `mcp>=1.0.0` pin) invokes them as `handler(name, arguments)` /`handler(uri)` /
+`handler(name, arguments)`. `list_tools`/`initialize` worked; tool *calls* raised
+`handle_call_tool() takes 1 positional argument but 2 were given`.
+**Fix:** update all three signatures to the 1.x convention.
+
+### 6. `UnboundLocalError: optimizer` on every tool call
+`handle_call_tool` uses the module-global `optimizer` (an `MCPOptimizer`) at its top, but
+the `egress`/`cost` branches locally assign `optimizer = EgressOptimizer()/CostOptimizer()`.
+That makes Python treat `optimizer` as a function-local everywhere, so the top-of-function
+`optimizer.expand_call(...)` raised `UnboundLocalError` on *every* call.
+**Fix:** rename the shadowing locals to `egress_optimizer` / `cost_optimizer` (using
+`global` would be wrong — the branches would clobber the shared optimizer).
+
+## Runtime dependency
+The tools shell out to the **`terradev` CLI** (`pip install terradev-cli`, installed into
+the same Python that runs the server — currently pins to 5.1.5 on Python 3.14). Without it,
+every tool returns "terradev CLI not found". Provider **API keys** (e.g. `TERRADEV_RUNPOD_KEY`,
+Lambda, Vast, AWS…) are needed for provisioning and for most providers' quotes; a few
+providers (e.g. Crusoe) expose public pricing that works key-free. Optional: `pip install
+boto3` to include AWS in quotes.
+
 ## Verified
 - `python3 -c "import py_compile; py_compile.compile('terradev_mcp.py', doraise=True)"` — clean.
 - Real MCP handshake via the `mcp` Python SDK: `initialize` + `tools/list` succeeds;
   server reports **"Loaded 192 tools successfully"** (exposed as 35 compressed namespace
   tools by the bundled optimizer) and stays alive.
+- **Real tool call end-to-end:** `quote_gpu {gpu_type: H100}` through the MCP server returns
+  live pricing (Crusoe $2.85/hr), `isError: False` — key-free.
 - Registered in Claude Code at **user scope** and shows **✔ Connected**:
   `claude mcp add -s user terradev -- python3 /Users/nick/terradev-mcp/terradev_mcp.py`
 
